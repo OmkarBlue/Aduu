@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gulab Jamun ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 40%, #170d29 0%, #0a0614 75%);
+            font-family: 'Quicksand', sans-serif;
+            color: white;
+            user-select: none;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Glassmorphism Background Particles */
+        .particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle, rgba(255, 182, 193, 0.14) 2px, transparent 2px),
+                radial-gradient(circle, rgba(255, 215, 130, 0.1) 1.5px, transparent 1.5px);
+            background-size: 64px 64px, 96px 96px;
+            background-position: 0 0, 32px 32px;
+            opacity: 0.45;
+            animation: panbg 25s linear infinite;
+        }
+        @keyframes panbg {
+            0% { background-position: 0 0, 32px 32px; }
+            100% { background-position: 640px 640px, 672px 672px; }
+        }
+
+        /* Ambient Cinematic Glow */
+        .ambient-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 85vw;
+            height: 85vh;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255, 105, 180, 0.09) 0%, rgba(255, 180, 80, 0.04) 35%, transparent 65%);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulseGlow 6s ease-in-out infinite alternate;
+        }
+        @keyframes pulseGlow {
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.7; }
+            100% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+        }
+
+        /* Typography */
+        .intro-text, .outro-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(24px, 4vw, 38px);
+            font-weight: 600;
+            text-align: center;
+            color: #fff;
+            width: 90%;
+            max-width: 780px;
+            line-height: 1.45;
+            text-shadow: 0 4px 24px rgba(255, 105, 180, 0.45);
+            letter-spacing: 0.8px;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 20;
+        }
+
+        .outro-pair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 780px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            z-index: 20;
+        }
+
+        .outro-pair .outro-line {
+            font-size: clamp(24px, 4vw, 38px);
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.4;
+            text-shadow: 0 4px 24px rgba(255, 105, 180, 0.45);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .instruction {
+            position: absolute;
+            top: 12%;
+            width: 100%;
+            padding: 0 20px;
+            text-align: center;
+            font-size: clamp(20px, 3vw, 28px);
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.92);
+            text-shadow: 0 0 18px rgba(255, 182, 193, 0.65);
+            letter-spacing: 2px;
+            z-index: 10;
+        }
+
+        .counter-pill {
+            position: absolute;
+            top: calc(12% + 52px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 18px;
+            border-radius: 999px;
+            background: rgba(255, 182, 193, 0.1);
+            border: 1px solid rgba(255, 182, 193, 0.25);
+            color: #ffd1dc;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+
+        /* Bowl and Table Setup */
+        .bowl-container {
+            position: absolute;
+            top: 56%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(450px, 92vw);
+            height: 300px;
+            perspective: 1200px;
+        }
+
+        .bowl-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        /* Brass Bowl Styles */
+        .bowl-back {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 220px;
+            background: radial-gradient(ellipse at 50% 100%, #b8860b 0%, #8b6508 80%, #4a3604 100%);
+            border-radius: 50%;
+            transform: rotateX(65deg) translateY(-100px);
+            box-shadow: inset 0 20px 60px rgba(0, 0, 0, 0.9);
+            z-index: 1;
+        }
+
+        .bowl-front {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 220px;
+            background: radial-gradient(ellipse at 50% 100%, #e5c158 0%, #b8860b 50%, #8b6508 100%);
+            border-radius: 50%;
+            clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+            transform: rotateX(65deg) translateY(-100px);
+            box-shadow: 0 40px 60px rgba(0, 0, 0, 0.65), inset 0 -15px 40px rgba(255, 255, 255, 0.25);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* Chashni (Syrup) - outer handles 3D tilt, inner handles scale so 3D perspective never snaps */
+        .syrup {
+            position: absolute;
+            bottom: 60px;
+            width: 86%;
+            left: 7%;
+            height: 180px;
+            border-radius: 50%;
+            transform: rotateX(65deg) translateY(-90px);
+            z-index: 2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .syrup-surface {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(215, 112, 10, 0.85) 0%, rgba(139, 69, 0, 0.96) 82%);
+            box-shadow: inset 0 0 32px rgba(255, 165, 0, 0.65);
+            overflow: hidden;
+            transform-origin: center;
+        }
+
+        .syrup-shine {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            animation: shine 5s infinite linear;
+        }
+
+        .syrup-ripple {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 220, 140, 0.7);
+            transform: translate(-50%, -50%) scale(0.2);
+            pointer-events: none;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(50%); }
+        }
+
+        /* Steam */
+        .steam-container {
+            position: absolute;
+            top: -190px;
+            left: 0;
+            width: 100%;
+            height: 290px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .steam-particle {
+            position: absolute;
+            bottom: 0;
+            width: 65px;
+            height: 65px;
+            background: radial-gradient(circle, rgba(255, 235, 210, 0.22) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(16px);
+            opacity: 0;
+        }
+
+        /* Gulab Jamuns */
+        .gulab-jamuns-container {
+            position: absolute;
+            top: 70px;
+            left: 10%;
+            width: 80%;
+            height: 140px;
+            z-index: 3;
+        }
+
+        .gulab-jamun {
+            position: absolute;
+            width: clamp(54px, 14vw, 70px);
+            height: clamp(54px, 14vw, 70px);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .gj-body {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 35% 30%, #c25208 0%, #752300 52%, #3d0f00 100%);
+            border-radius: 50%;
+            box-shadow: 14px 18px 20px rgba(0, 0, 0, 0.72), inset -8px -8px 24px rgba(0, 0, 0, 0.88);
+            position: relative;
+            transition: filter 0.25s ease;
+        }
+
+        .gj-body::after {
+            content: '';
+            position: absolute;
+            top: 13%;
+            left: 22%;
+            width: 26%;
+            height: 15%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.55) 0%, transparent 80%);
+            border-radius: 50%;
+            transform: rotate(-25deg);
+        }
+
+        .gulab-jamun:hover .gj-body {
+            filter: brightness(1.25);
+        }
+
+        /* Interactive Feedback */
+        .nom-text {
+            position: fixed;
+            color: #ffb6c1;
+            font-size: 26px;
+            font-weight: 700;
+            pointer-events: none;
+            text-shadow: 0 4px 16px rgba(255, 105, 180, 0.7);
+            z-index: 9999;
+            font-family: 'Quicksand', sans-serif;
+            white-space: nowrap;
+        }
+
+        .crumb {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: #9c4a12;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .sparkle {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: #ffd97d;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffd97d;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        /* Video Scene */
+        #video-scene {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, #2d2308 0%, #0a0614 100%);
+            display: none;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        #tulip-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+            pointer-events: none;
+        }
+
+        .continue-btn {
+            position: absolute;
+            bottom: 6%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 52px;
+            border: 1.5px solid rgba(255, 215, 110, 0.5);
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 200, 80, 0.2), rgba(255, 105, 180, 0.14));
+            color: #fff3c4;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(255, 195, 70, 0.28);
+            z-index: 10000;
+            display: none;
+            opacity: 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .continue-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 200, 80, 0.35), rgba(255, 105, 180, 0.28));
+            box-shadow: 0 12px 40px rgba(255, 200, 80, 0.5);
+            border-color: #ffd97d;
+            transform: translateX(-50%) translateY(-3px) scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Background -->
+    <div class="particles"></div>
+    <div class="ambient-glow"></div>
+
+    <!-- Intro Text Sequence -->
+    <div id="intro-sequence">
+        <div class="intro-text" id="text1">Hey... You like Gulab Jamun, right? 😏</div>
+        <div class="intro-text" id="text2">Here is your Gulab Jamun...</div>
+        <div class="intro-text" id="text3">...Not real though 😭</div>
+        <div class="intro-text" id="text4">...khote khote XD</div>
+    </div>
+
+    <!-- Main Interactive Scene -->
+    <div id="main-scene" style="display:none; opacity:0;">
+        <div class="instruction">Click on a Gulab Jamun to eat it 😋</div>
+        <div class="counter-pill" id="counterPill">10 left ✨</div>
+        <div class="bowl-container">
+            <div class="bowl-inner" id="bowl-inner">
+                <div class="steam-container" id="steam-layer"></div>
+                <div class="bowl-back"></div>
+                <div class="syrup">
+                    <div class="syrup-surface" id="syrup-surface">
+                        <div class="syrup-shine"></div>
+                    </div>
+                </div>
+                <div class="gulab-jamuns-container" id="gj-layer"></div>
+                <div class="bowl-front"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outro Text Sequence -->
+    <div id="outro-sequence" style="display:none;">
+        <div class="outro-text" id="out1">Areeee 😭</div>
+        <div class="outro-text" id="out2">Dheere dheere khaooo 😂</div>
+
+        <div class="outro-pair" id="out34-wrap">
+            <div class="outro-line" id="out3">Gulab Jamun aapke...</div>
+            <div class="outro-line" id="out4">Chashni meri? 👀</div>
+        </div>
+
+        <div class="outro-text" id="out5" style="font-size: clamp(34px, 5vw, 54px);">Heh? 😏❤️</div>
+
+        <div class="outro-pair" id="out6-wrap">
+            <div class="outro-line" id="out6a">aur ye lo... aapne ek sunflower pasand kiya tha,</div>
+            <div class="outro-line" id="out6b">maine pura Field hi le liya XDD</div>
+        </div>
+
+        <div class="outro-text" id="out7">btw mera fav white Tulip hai par aapko sunflower pasand hai to sunflower hi sahi 🌻</div>
+    </div>
+
+    <!-- Video Transition -->
+    <div id="video-scene">
+        <video id="tulip-video" src="videos/sunflower.mp4" autoplay loop muted playsinline></video>
+        <div class="video-vignette"></div>
+        <button id="continueBtn" class="continue-btn">Continue ✦</button>
+    </div>
+
+    <script>
+        // --- 1. Audio Setup ---
+        let audioCtx;
+        function playPop() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520 + Math.random() * 140, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1150, audioCtx.currentTime + 0.11);
+
+                gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.12);
+            } catch (e) {}
+        }
+
+        // --- 2. Steam Generator (continuous smooth loop) ---
+        const steamContainer = document.getElementById('steam-layer');
+        for (let i = 0; i < 8; i++) {
+            const steam = document.createElement('div');
+            steam.className = 'steam-particle';
+            steam.style.left = (16 + Math.random() * 64) + '%';
+            steamContainer.appendChild(steam);
+
+            const dur = 3.6 + Math.random() * 2.2;
+            const tl = gsap.timeline({ repeat: -1, delay: Math.random() * 4 });
+            tl.set(steam, { y: 0, x: 0, scale: 0.7, opacity: 0 })
+              .to(steam, {
+                  y: -70,
+                  x: (Math.random() - 0.5) * 30,
+                  scale: 1.4,
+                  opacity: 0.55,
+                  duration: dur * 0.35,
+                  ease: "power1.out"
+              })
+              .to(steam, {
+                  y: -210 - Math.random() * 70,
+                  x: (Math.random() - 0.5) * 60,
+                  scale: 2.6,
+                  opacity: 0,
+                  duration: dur * 0.65,
+                  ease: "power1.in"
+              });
+        }
+
+        // --- 3. Gulab Jamuns Setup ---
+        const gjContainer = document.getElementById('gj-layer');
+        const counterPill = document.getElementById('counterPill');
+        const bowlInner = document.getElementById('bowl-inner');
+        const syrupSurface = document.getElementById('syrup-surface');
+
+        const positions = [
+            { left: '8%',  top: '15%' }, { left: '28%', top: '25%' },
+            { left: '48%', top: '5%'  }, { left: '68%', top: '30%' },
+            { left: '82%', top: '15%' }, { left: '20%', top: '50%' },
+            { left: '42%', top: '45%' }, { left: '62%', top: '55%' },
+            { left: '80%', top: '45%' }, { left: '55%', top: '20%' }
+        ];
+
+        const nomPhrases = ['Nom 😋', 'Meetha! ✨', 'Yum 🤤', 'So soft 🥺', 'Aur ek! 💛'];
+        let jamunCount = positions.length;
+        const jamunEls = [];
+        let outroTriggered = false;
+
+        positions.forEach((pos, i) => {
+            const gj = document.createElement('div');
+            gj.className = 'gulab-jamun';
+            gj.style.left = pos.left;
+            gj.style.top = pos.top;
+            gj.style.zIndex = i + 3;
+
+            const body = document.createElement('div');
+            body.className = 'gj-body';
+            gj.appendChild(body);
+
+            // Smooth GSAP float on the inner body so hover/click never fight
+            const floatTween = gsap.to(body, {
+                y: -8 - Math.random() * 5,
+                rotation: (Math.random() - 0.5) * 10,
+                duration: 2.2 + Math.random() * 1.4,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+                delay: Math.random() * 1.5
+            });
+
+            gj.addEventListener('mouseenter', () => {
+                if (gj.dataset.eaten) return;
+                gsap.to(gj, { scale: 1.12, y: -6, duration: 0.28, ease: "back.out(2)" });
+            });
+
+            gj.addEventListener('mouseleave', () => {
+                if (gj.dataset.eaten) return;
+                gsap.to(gj, { scale: 1, y: 0, duration: 0.28, ease: "power2.out" });
+            });
+
+            gj.addEventListener('click', function (e) {
+                if (gj.dataset.eaten) return;
+                gj.dataset.eaten = 'true';
+                floatTween.kill();
+
+                playPop();
+
+                // Squash & pop away
+                gsap.timeline()
+                    .to(gj, { scaleX: 1.32, scaleY: 0.68, duration: 0.09, ease: "power2.out" })
+                    .to(gj, { scale: 0, opacity: 0, rotation: 25, duration: 0.22, ease: "back.in(2.2)" });
+
+                // Subtle bowl jiggle
+                gsap.fromTo(
+                    bowlInner,
+                    { rotation: (Math.random() - 0.5) * 3, y: 4 },
+                    { rotation: 0, y: 0, duration: 0.45, ease: "elastic.out(1, 0.4)" }
+                );
+
+                // Syrup ripple inside the 3D surface
+                const ripple = document.createElement('div');
+                ripple.className = 'syrup-ripple';
+                ripple.style.left = pos.left;
+                ripple.style.top = pos.top;
+                syrupSurface.appendChild(ripple);
+                gsap.to(ripple, {
+                    scale: 2.6,
+                    opacity: 0,
+                    duration: 0.75,
+                    ease: "power2.out",
+                    onComplete: () => ripple.remove()
+                });
+
+                // Crumbs & golden sparkles
+                const rect = gj.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+
+                for (let c = 0; c < 7; c++) {
+                    const crumb = document.createElement('div');
+                    crumb.className = c % 2 === 0 ? 'crumb' : 'sparkle';
+                    document.body.appendChild(crumb);
+
+                    gsap.set(crumb, { left: cx, top: cy });
+                    gsap.to(crumb, {
+                        x: (Math.random() - 0.5) * 160,
+                        y: (Math.random() - 0.5) * 140 + 60,
+                        scale: 0,
+                        opacity: 0,
+                        duration: 0.55 + Math.random() * 0.45,
+                        ease: "power2.out",
+                        onComplete: () => crumb.remove()
+                    });
+                }
+
+                // Nom popup text
+                const nom = document.createElement('div');
+                nom.className = 'nom-text';
+                nom.innerText = nomPhrases[Math.floor(Math.random() * nomPhrases.length)];
+                document.body.appendChild(nom);
+
+                gsap.set(nom, {
+                    left: (e.clientX || cx) - 24,
+                    top: (e.clientY || cy) - 24,
+                    scale: 0.6
+                });
+
+                gsap.to(nom, {
+                    y: -70,
+                    scale: 1.05,
+                    opacity: 0,
+                    duration: 1.05,
+                    ease: "power2.out",
+                    onComplete: () => nom.remove()
+                });
+
+                // Reduce syrup smoothly (inner element only, keeping 3D tilt intact)
+                const currentScale = syrupSurface.dataset.scale ? parseFloat(syrupSurface.dataset.scale) : 1;
+                const newScale = Math.max(0.58, currentScale - 0.04);
+                syrupSurface.dataset.scale = newScale;
+                gsap.to(syrupSurface, { scale: newScale, duration: 0.55, ease: "power2.out" });
+
+                jamunCount--;
+                counterPill.textContent = jamunCount > 0 ? `${jamunCount} left ✨` : `All gone! 😋`;
+                gsap.fromTo(counterPill, { scale: 1.12 }, { scale: 1, duration: 0.3, ease: "back.out(2)" });
+
+                if (jamunCount === 0 && !outroTriggered) {
+                    outroTriggered = true;
+                    setTimeout(startOutro, 1500);
+                }
+            });
+
+            gjContainer.appendChild(gj);
+            jamunEls.push(gj);
+        });
+
+        // --- 4. Helper for smooth text beats ---
+        function showText(tl, selector, hold = 1.3, fadeOut = true) {
+            tl.fromTo(
+                selector,
+                { autoAlpha: 0, y: 26, scale: 0.96, filter: "blur(8px)" },
+                { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 1.05, ease: "power3.out" }
+            );
+            if (fadeOut) {
+                tl.to(
+                    selector,
+                    { autoAlpha: 0, y: -18, filter: "blur(6px)", duration: 0.75, ease: "power2.in" },
+                    `+=${hold}`
+                );
+            }
+            return tl;
+        }
+
+        // --- 5. Intro Timeline ---
+        const introTl = gsap.timeline();
+        showText(introTl, "#text1", 1.2);
+        showText(introTl, "#text2", 1.0);
+        showText(introTl, "#text3", 1.0);
+        showText(introTl, "#text4", 1.0);
+
+        introTl
+            .set("#intro-sequence", { display: "none" })
+            .set("#main-scene", { display: "block" })
+            .fromTo("#main-scene", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: "power2.out" })
+            .fromTo(
+                bowlInner,
+                { y: 50, scale: 0.85, autoAlpha: 0 },
+                { y: 0, scale: 1, autoAlpha: 1, duration: 1.1, ease: "back.out(1.4)" },
+                "<"
+            )
+            .fromTo(
+                jamunEls,
+                { scale: 0, y: -30, autoAlpha: 0 },
+                { scale: 1, y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, ease: "elastic.out(1, 0.65)" },
+                "-=0.6"
+            );
+
+        // --- 6. Outro Timeline -> sunflowers.html ---
+        function startOutro() {
+            gsap.to("#main-scene", {
+                autoAlpha: 0,
+                scale: 0.96,
+                duration: 0.9,
+                ease: "power2.inOut",
+                onComplete: () => {
+                    document.getElementById('main-scene').style.display = 'none';
+                    document.getElementById('outro-sequence').style.display = 'block';
+
+                    const outTl = gsap.timeline();
+
+                    showText(outTl, "#out1", 1.1);
+                    showText(outTl, "#out2", 1.2);
+
+                    // "Gulab Jamun aapke..." then "Chashni meri? 👀"
+                    outTl
+                        .fromTo("#out3", { autoAlpha: 0, y: 20, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 1.1, ease: "power3.out" })
+                        .fromTo("#out4", { autoAlpha: 0, y: 20, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, "+=0.9")
+                        .to(["#out3", "#out4"], { autoAlpha: 0, y: -16, filter: "blur(6px)", duration: 0.8, ease: "power2.in" }, "+=1.5");
+
+                    // "Heh? 😏❤️"
+                    outTl
+                        .fromTo("#out5", { scale: 0.45, autoAlpha: 0, rotation: -6 }, { scale: 1, autoAlpha: 1, rotation: 0, duration: 0.85, ease: "back.out(1.9)" })
+                        .to("#out5", { autoAlpha: 0, scale: 1.08, duration: 0.75, ease: "power2.in" }, "+=1.6");
+
+                    // Sunflower dialogue (2 clean stacked lines)
+                    outTl
+                        .fromTo("#out6a", { autoAlpha: 0, y: 20, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 1.1, ease: "power3.out" })
+                        .fromTo("#out6b", { autoAlpha: 0, y: 20, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, "+=0.8")
+                        .to(["#out6a", "#out6b"], { autoAlpha: 0, y: -16, filter: "blur(6px)", duration: 0.8, ease: "power2.in" }, "+=2.4");
+
+                    showText(outTl, "#out7", 3.2);
+
+                    outTl
+                        .set("#outro-sequence", { display: "none" })
+                        .set("#video-scene", { display: "block" })
+                        .to("#video-scene", {
+                            autoAlpha: 1,
+                            duration: 1.4,
+                            ease: "power2.out",
+                            onComplete: () => {
+                                const vid = document.getElementById('tulip-video');
+                                vid.play().catch(() => {});
+
+                                setTimeout(() => {
+                                    const btn = document.getElementById('continueBtn');
+                                    btn.style.display = 'block';
+                                    gsap.fromTo(btn, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1, ease: "power3.out" });
+                                }, 3200);
+                            }
+                        });
+                }
+            });
+        }
+
+        // Smooth transition to sunflowers.html
+        document.getElementById('continueBtn').addEventListener('click', () => {
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.inset = 0;
+            overlay.style.background = '#0a0614';
+            overlay.style.zIndex = 99999;
+            overlay.style.opacity = 0;
+            document.body.appendChild(overlay);
+
+            gsap.to(overlay, {
+                opacity: 1,
+                duration: 0.9,
+                ease: "power2.inOut",
+                onComplete: () => {
+                    window.location.href = 'sunflowers.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

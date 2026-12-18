@@ -1,0 +1,2913 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aditi — Memory Hall 🎂✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,400&family=Oswald:wght@200..700&display=swap" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --wall: #2C2933;
+      --ink: #F2ECE2;
+      --ink-60: rgba(242, 236, 226, .6);
+      --ink-35: rgba(242, 236, 226, .35);
+      --ink-15: rgba(242, 236, 226, .15);
+      --chip-on: #F3B562;
+      --chip-ink: #1F1D24;
+      --drawer: #34303D;
+      --page: #231F29;
+      --band: #2A2631;
+      --mat: #B8893E;
+      --pill: #F2ECE2;
+      --pill-ink: #1F1D24;
+      --accent: #F2ECE2;
+      --accent-ink: #1F1D24;
+      --add-hover: #E2D8C8;
+      --toggle: #F2ECE2;
+      --toggle-ink: #1F1D24;
+
+      --u: min(calc(100vw / 1440), calc(100vh / 900));
+      --w: calc(100vw / 1440);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--wall);
+      color: var(--ink);
+      font-family: "Newsreader", Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ── Nav ── */
+    header.nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(58 * var(--u));
+      display: flex;
+      align-items: center;
+      padding: 0 calc(27 * var(--u));
+      z-index: 30;
+      border-bottom: 1px solid transparent;
+      transition: background .3s, border-color .3s;
+    }
+
+    header.nav.solid {
+      background: var(--page);
+      border-bottom-color: var(--ink-15);
+    }
+
+    header.nav > * {
+      opacity: 0;
+    }
+
+    .logo {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 500;
+      font-size: calc(21 * var(--u));
+      letter-spacing: -0.01em;
+      margin-right: calc(36 * var(--u));
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: calc(22 * var(--u));
+    }
+
+    .nav-links button,
+    .nav-links span {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: max(11px, calc(13.5 * var(--u)));
+      opacity: .85;
+      transition: opacity .2s;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-links button:hover {
+      opacity: 1;
+    }
+
+    .nav-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: calc(14 * var(--u));
+    }
+
+    .date-pill {
+      height: max(24px, calc(27 * var(--u)));
+      border: 1px solid var(--ink-35);
+      border-radius: 99px;
+      padding: 0 calc(12 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      gap: calc(6 * var(--u));
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10.5 * var(--u)));
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .date-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--chip-on);
+    }
+
+    .note-pill {
+      height: max(24px, calc(27 * var(--u)));
+      border: 1px solid var(--ink-35);
+      border-radius: 99px;
+      padding: 0 calc(12 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10 * var(--u)));
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+
+    .note-pill:hover {
+      background: var(--ink);
+      color: var(--wall);
+      border-color: var(--ink);
+    }
+
+    .icon-btn {
+      width: max(24px, calc(26 * var(--u)));
+      height: max(24px, calc(26 * var(--u)));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .icon-btn svg {
+      width: calc(18 * var(--u));
+      height: calc(18 * var(--u));
+      min-width: 16px;
+      min-height: 16px;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      fill: none;
+    }
+
+    .fav-badge {
+      position: absolute;
+      top: calc(-2 * var(--u));
+      right: calc(-3 * var(--u));
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--chip-on);
+      color: var(--chip-ink);
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 16px;
+      text-align: center;
+      display: none;
+    }
+
+    .fav-badge.show {
+      display: block;
+    }
+
+    /* ── 3D Gallery ── */
+    main#gallery {
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    main#gallery.dragging {
+      cursor: grabbing;
+    }
+
+    main#gallery.over-print {
+      cursor: pointer;
+    }
+
+    main#gallery canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transition: opacity .3s;
+    }
+
+    #veil {
+      position: absolute;
+      inset: 0;
+      background: var(--wall);
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 900ms ease-out;
+      z-index: 2;
+    }
+
+    #veil.clear {
+      opacity: 0;
+    }
+
+    /* ── Gallery UI ── */
+    .gui {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      transition: opacity .3s, visibility .3s;
+    }
+
+    .gui.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .arrows {
+      position: absolute;
+      left: calc(27 * var(--u));
+      top: calc(262 * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(10 * var(--u));
+      pointer-events: auto;
+    }
+
+    .arrow-btn {
+      width: calc(50 * var(--u));
+      height: calc(50 * var(--u));
+      min-width: 24px;
+      min-height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      transition: background .25s, color .25s;
+    }
+
+    .arrow-btn:hover {
+      background: var(--ink);
+      color: var(--wall);
+    }
+
+    .arrow-btn svg {
+      width: calc(20 * var(--u));
+      height: calc(20 * var(--u));
+      stroke: currentColor;
+      stroke-width: 1.6;
+      fill: none;
+    }
+
+    .hint {
+      position: absolute;
+      right: calc(27 * var(--u));
+      bottom: calc(229 * var(--u));
+      text-align: right;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10 * var(--u)));
+      letter-spacing: 0.12em;
+      line-height: 1.65;
+      text-transform: uppercase;
+    }
+
+    .toggle {
+      position: absolute;
+      right: calc(29 * var(--u));
+      bottom: calc(174 * var(--u));
+      border: 1px solid var(--ink-35);
+      border-radius: 99px;
+      padding: calc(2 * var(--u));
+      display: flex;
+      gap: calc(2 * var(--u));
+      pointer-events: auto;
+    }
+
+    .toggle button {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(9.5 * var(--u)));
+      letter-spacing: 0.12em;
+      height: max(24px, calc(22 * var(--u)));
+      padding: 0 calc(14 * var(--u));
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s, color .2s;
+    }
+
+    .toggle button.on {
+      background: var(--toggle);
+      color: var(--toggle-ink);
+    }
+
+    .caption {
+      position: absolute;
+      left: calc(25 * var(--u));
+      bottom: calc(30 * var(--u));
+      pointer-events: auto;
+    }
+
+    .kicker {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(11.5 * var(--u)));
+      letter-spacing: 0.14em;
+      width: max-content;
+      margin: 0 0 calc(10 * var(--u)) calc(3 * var(--u));
+      text-transform: uppercase;
+      color: var(--chip-on);
+    }
+
+    .headline {
+      margin: 0;
+      font-family: "Oswald", "Arial Narrow", sans-serif;
+      font-weight: 600;
+      font-size: calc(170 * var(--u));
+      line-height: 0.82;
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+      transform: scaleX(0.855);
+      transform-origin: bottom left;
+      text-transform: uppercase;
+    }
+
+    .enter {
+      position: absolute;
+      bottom: 0;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(11 * var(--u)));
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: calc(2 * var(--u));
+      margin-bottom: calc(9 * var(--u));
+      min-height: 24px;
+      display: inline-flex;
+      align-items: flex-end;
+      text-transform: uppercase;
+    }
+
+    .mask {
+      display: block;
+      overflow: hidden;
+    }
+
+    .enter.mask {
+      display: inline-flex;
+    }
+
+    .mask-inner {
+      display: block;
+      transform: translateY(105%);
+    }
+
+    @keyframes riseIn {
+      from { transform: translateY(105%); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .intro-ready .mask-inner {
+      animation: riseIn 1000ms cubic-bezier(.2, .7, .2, 1) var(--d, 250ms) both;
+    }
+
+    .intro-ready header.nav > * {
+      animation: fadeIn 1000ms cubic-bezier(.2, .7, .2, 1) var(--d, 250ms) both;
+    }
+
+    /* ── Hover Pill ── */
+    #pill {
+      position: fixed;
+      z-index: 25;
+      pointer-events: none;
+      background: var(--pill);
+      color: var(--pill-ink);
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10 * var(--u)));
+      letter-spacing: 0.14em;
+      padding: calc(7 * var(--u)) calc(13 * var(--u));
+      border-radius: 99px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.12s;
+      text-transform: uppercase;
+    }
+
+    #pill.show {
+      opacity: 1;
+    }
+
+    /* ── Memory Detail Page ── */
+    section#page {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      background: var(--page);
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s, visibility .3s;
+    }
+
+    section#page.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .page-wrap {
+      padding-top: calc(96 * var(--w));
+      display: grid;
+      grid-template-columns: calc(712 * var(--w)) calc(638 * var(--w));
+    }
+
+    .page-left {
+      position: sticky;
+      top: calc(96 * var(--w));
+      align-self: start;
+      padding-left: calc(184 * var(--w));
+      width: calc(544 * var(--w));
+    }
+
+    .page-img {
+      width: calc(360 * var(--w));
+      aspect-ratio: 3 / 4.08;
+      box-shadow: 0 0 0 calc(10 * var(--w)) var(--mat),
+                  0 calc(2 * var(--w)) calc(10 * var(--w)) calc(10 * var(--w)) rgba(58, 53, 80, .06);
+      background-color: #1B1821;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-img.flying {
+      visibility: hidden;
+    }
+
+    .img-placeholder {
+      text-align: center;
+      padding: calc(20 * var(--w));
+      color: var(--ink-60);
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(11 * var(--w)));
+      letter-spacing: 0.08em;
+      line-height: 1.6;
+      pointer-events: none;
+    }
+
+    .img-placeholder strong {
+      display: block;
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: max(15px, calc(20 * var(--w)));
+      color: var(--ink);
+      margin-bottom: calc(6 * var(--w));
+    }
+
+    .has-photo .img-placeholder {
+      display: none;
+    }
+
+    .page-meta,
+    .page-right,
+    .collection-band {
+      opacity: 0;
+      transition: opacity .15s;
+    }
+
+    section#page.details-in .page-meta,
+    section#page.details-in .page-right,
+    section#page.details-in .collection-band {
+      opacity: 1;
+    }
+
+    .page-meta {
+      width: calc(360 * var(--w));
+      margin-top: calc(34 * var(--w));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(11 * var(--w)));
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(7 * var(--w));
+      color: var(--ink-60);
+    }
+
+    .meta-fav {
+      min-width: 24px;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: calc(6 * var(--w));
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10.5 * var(--w)));
+      color: var(--ink);
+      transition: color .2s;
+    }
+
+    .meta-fav svg {
+      width: calc(17 * var(--w));
+      height: calc(17 * var(--w));
+      min-width: 17px;
+      min-height: 17px;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      fill: none;
+      transition: fill .2s, stroke .2s;
+    }
+
+    .meta-fav.saved svg {
+      fill: var(--chip-on);
+      stroke: var(--chip-on);
+    }
+
+    .page-right {
+      padding-bottom: calc(20 * var(--w));
+    }
+
+    .p-kicker {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10.5 * var(--w)));
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--chip-on);
+      margin-bottom: calc(10 * var(--w));
+    }
+
+    .p-title {
+      margin: 0;
+      font-family: "Oswald", "Arial Narrow", sans-serif;
+      font-weight: 600;
+      font-size: calc(46 * var(--w));
+      text-transform: uppercase;
+      line-height: 1.04;
+    }
+
+    .p-epithet {
+      margin-top: calc(8 * var(--w));
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: max(11px, calc(19 * var(--w)));
+      color: var(--ink);
+    }
+
+    .p-quote {
+      margin-top: calc(22 * var(--w));
+      padding-left: calc(18 * var(--w));
+      border-left: 2px solid var(--mat);
+      font-family: "Newsreader", Georgia, serif;
+      font-size: max(11px, calc(16 * var(--w)));
+      line-height: 1.65;
+      color: var(--ink);
+      max-width: calc(560 * var(--w));
+    }
+
+    .p-dedication {
+      margin-top: calc(16 * var(--w));
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10.5 * var(--w)));
+      color: var(--ink-60);
+      letter-spacing: 0.06em;
+    }
+
+    .trait-box {
+      margin-top: calc(30 * var(--w));
+    }
+
+    .opt-label {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10 * var(--w)));
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: calc(12 * var(--w));
+    }
+
+    .opt-label span {
+      color: var(--ink-60);
+      text-transform: none;
+      letter-spacing: 0.02em;
+      margin-left: calc(6 * var(--w));
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(11 * var(--w));
+    }
+
+    .chip {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10.5 * var(--w)));
+      height: max(28px, calc(32 * var(--w)));
+      padding: 0 calc(14 * var(--w));
+      border: 1px solid var(--ink-35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+
+    .chip.on {
+      background: var(--chip-on);
+      color: var(--chip-ink);
+      border-color: var(--chip-on);
+    }
+
+    .trait-note {
+      margin-top: calc(14 * var(--w));
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: max(11px, calc(14.5 * var(--w)));
+      line-height: 1.55;
+      color: var(--ink-60);
+      min-height: calc(24 * var(--w));
+      max-width: calc(560 * var(--w));
+    }
+
+    .action-row {
+      margin-top: calc(34 * var(--w));
+      display: flex;
+      gap: calc(16 * var(--w));
+      align-items: stretch;
+      max-width: calc(560 * var(--w));
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: calc(50 * var(--w));
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: "Oswald", "Arial Narrow", sans-serif;
+      font-weight: 500;
+      font-size: max(11px, calc(15.5 * var(--w)));
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: background .2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--add-hover);
+    }
+
+    .btn-secondary {
+      height: calc(50 * var(--w));
+      padding: 0 calc(22 * var(--w));
+      border: 1px solid var(--ink-35);
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(11 * var(--w)));
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: border-color .2s, background .2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      background: rgba(242, 236, 226, .06);
+    }
+
+    .acc {
+      margin-top: calc(34 * var(--w));
+      border-top: 1px solid var(--ink-35);
+      max-width: calc(560 * var(--w));
+    }
+
+    .acc-item {
+      border-bottom: 1px solid var(--ink-35);
+    }
+
+    .acc-head {
+      width: 100%;
+      min-height: max(32px, calc(40 * var(--w)));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: max(11px, calc(15 * var(--w)));
+      text-align: left;
+    }
+
+    .acc-plus {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(15 * var(--w)));
+      transition: transform .3s;
+      display: inline-block;
+    }
+
+    .acc-item.open .acc-plus {
+      transform: rotate(45deg);
+    }
+
+    .acc-body {
+      overflow: hidden;
+      height: 0;
+      transition: height .3s ease;
+    }
+
+    .acc-body p {
+      margin: 0;
+      padding: calc(2 * var(--w)) 0 calc(16 * var(--w));
+      font-family: "Newsreader", Georgia, serif;
+      font-size: max(11px, calc(13.5 * var(--w)));
+      line-height: 1.55;
+      color: var(--ink-60);
+    }
+
+    /* ── More Memories Band & Cards ── */
+    .collection-band {
+      margin-top: calc(70 * var(--w));
+      background: var(--band);
+      padding: calc(36 * var(--w)) 0 calc(80 * var(--w)) calc(48 * var(--w));
+    }
+
+    .collection-band h2 {
+      margin: 0 0 calc(28 * var(--w)) calc(-15 * var(--w));
+      font-family: "Oswald", "Arial Narrow", sans-serif;
+      font-weight: 600;
+      font-size: calc(38 * var(--w));
+      text-transform: uppercase;
+    }
+
+    .collection-row {
+      display: flex;
+      gap: calc(87 * var(--w));
+    }
+
+    .card {
+      width: calc(168 * var(--w));
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .card-img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      box-shadow: 0 0 0 calc(7 * var(--w)) var(--mat);
+      background-color: #1B1821;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .card-img .card-num-fallback {
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: max(14px, calc(22 * var(--w)));
+      color: var(--ink-35);
+    }
+
+    .card-img.has-photo .card-num-fallback {
+      display: none;
+    }
+
+    .card:hover .card-img {
+      transform: translateY(calc(-4 * var(--w)));
+    }
+
+    .card-title {
+      margin-top: calc(16 * var(--w));
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 500;
+      font-size: max(11px, calc(14 * var(--w)));
+    }
+
+    .card-epithet {
+      margin-top: calc(2 * var(--w));
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: max(11px, calc(13.5 * var(--w)));
+      color: var(--ink-60);
+    }
+
+    .card-meta {
+      margin-top: calc(6 * var(--w));
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(11 * var(--w)));
+      color: var(--chip-on);
+    }
+
+    /* ── List View ── */
+    section#list {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      background: var(--page);
+      overflow-y: auto;
+      padding: calc(110 * var(--w)) calc(48 * var(--w)) calc(80 * var(--w));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s, visibility .3s;
+    }
+
+    section#list.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    section#list h2 {
+      margin: 0 0 calc(10 * var(--w));
+      font-family: "Oswald", "Arial Narrow", sans-serif;
+      font-weight: 600;
+      font-size: calc(38 * var(--w));
+      text-transform: uppercase;
+    }
+
+    .list-sub {
+      margin: 0 0 calc(36 * var(--w));
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: max(12px, calc(16 * var(--w)));
+      color: var(--ink-60);
+    }
+
+    .list-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(46 * var(--w)) calc(87 * var(--w));
+    }
+
+    /* ── Birthday Note & Keepsakes Drawer ── */
+    aside.drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: calc(405 * var(--w));
+      z-index: 40;
+      background: var(--drawer);
+      padding: calc(28 * var(--w)) calc(28 * var(--w)) calc(28 * var(--w)) calc(32 * var(--w));
+      display: flex;
+      flex-direction: column;
+      transform: translateX(101%);
+      transition: transform .45s cubic-bezier(.1, .85, .2, 1);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, .4);
+    }
+
+    aside.drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-head h2 {
+      margin: 0;
+      font-family: "Oswald", "Arial Narrow", sans-serif;
+      font-weight: 600;
+      font-size: calc(26 * var(--w));
+      text-transform: uppercase;
+    }
+
+    .drawer-close {
+      min-width: 24px;
+      min-height: 24px;
+      font-size: max(18px, calc(22 * var(--w)));
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      margin: calc(18 * var(--w)) 0;
+      padding-right: 4px;
+    }
+
+    .letter-card {
+      border: 1px solid var(--ink-15);
+      background: rgba(35, 31, 41, .55);
+      padding: calc(18 * var(--w));
+      margin-bottom: calc(24 * var(--w));
+    }
+
+    .letter-date {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10.5 * var(--w)));
+      letter-spacing: 0.12em;
+      color: var(--chip-on);
+      text-transform: uppercase;
+      margin-bottom: calc(10 * var(--w));
+    }
+
+    .letter-card p {
+      margin: 0 0 calc(12 * var(--w));
+      font-family: "Newsreader", Georgia, serif;
+      font-size: max(12px, calc(14 * var(--w)));
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .letter-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .letter-sign {
+      font-style: italic;
+      color: var(--chip-on) !important;
+    }
+
+    .fav-section-title {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(10.5 * var(--w)));
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-60);
+      padding-bottom: calc(8 * var(--w));
+      border-bottom: 1px solid var(--ink-15);
+    }
+
+    .fav-empty {
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: max(12px, calc(13.5 * var(--w)));
+      color: var(--ink-60);
+      padding: calc(18 * var(--w)) 0;
+    }
+
+    .fav-item {
+      display: flex;
+      gap: calc(14 * var(--w));
+      padding: calc(14 * var(--w)) 0;
+      border-bottom: 1px solid var(--ink-15);
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .fav-thumb {
+      width: calc(56 * var(--w));
+      aspect-ratio: 3 / 4;
+      flex-shrink: 0;
+      background-color: #1B1821;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 0 0 2px var(--mat);
+    }
+
+    .fav-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .fav-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 500;
+      font-size: max(12px, calc(14 * var(--w)));
+    }
+
+    .fav-sub {
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: max(11px, calc(12.5 * var(--w)));
+      color: var(--ink-60);
+      margin-top: 2px;
+    }
+
+    .fav-del {
+      min-width: 24px;
+      min-height: 24px;
+      color: var(--ink-60);
+      font-size: 16px;
+    }
+
+    .fav-del:hover {
+      color: var(--ink);
+    }
+
+    .drawer-foot {
+      border-top: 1px solid var(--ink-35);
+      padding-top: calc(16 * var(--w));
+    }
+
+    .treat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: max(11px, calc(11 * var(--w)));
+      color: var(--ink-60);
+      margin-bottom: calc(12 * var(--w));
+    }
+
+    .back-hall-btn {
+      width: 100%;
+      height: calc(48 * var(--w));
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: "Oswald", "Arial Narrow", sans-serif;
+      font-weight: 500;
+      font-size: max(11px, calc(16 * var(--w)));
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: background .2s;
+    }
+
+    .back-hall-btn:hover {
+      background: var(--add-hover);
+    }
+
+    .flyer {
+      position: fixed;
+      z-index: 35;
+      pointer-events: none;
+      margin: 0;
+      transform-origin: top left;
+      background-color: #1B1821;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* ── Desktop-width portrait screens ── */
+    @media (min-width: 820px) and (max-aspect-ratio: 1/1) {
+      .headline {
+        font-size: calc(150 * var(--u));
+      }
+    }
+
+    /* ── Small-screen layout ── */
+    @media (max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px) {
+      :root {
+        --u: 1px;
+        --w: 1px;
+      }
+
+      header.nav {
+        height: 52px;
+        padding: 0 16px;
+      }
+
+      .logo {
+        font-size: 19px;
+        margin-right: 0;
+      }
+
+      .nav-links,
+      .date-pill,
+      .note-pill {
+        display: none;
+      }
+
+      .icon-fav {
+        width: 32px;
+        height: 32px;
+      }
+
+      .icon-fav svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .hint {
+        top: 62px;
+        bottom: auto;
+        left: 16px;
+        right: 16px;
+        text-align: left;
+        font-size: 11px;
+      }
+
+      .caption {
+        left: 14px;
+        bottom: 100px;
+      }
+
+      .kicker {
+        font-size: 11px;
+        margin: 0 0 8px 0;
+      }
+
+      .headline {
+        font-size: min(23.5vw, 19vh);
+        line-height: 0.84;
+        white-space: normal;
+        word-spacing: 100vw;
+      }
+
+      .enter {
+        position: static;
+        margin-top: 12px;
+        margin-bottom: 0;
+      }
+
+      .arrows {
+        left: 16px;
+        bottom: 24px;
+        top: auto;
+        flex-direction: row;
+        gap: 10px;
+      }
+
+      .arrow-btn {
+        width: 44px;
+        height: 44px;
+      }
+
+      .toggle {
+        right: 16px;
+        bottom: 30px;
+      }
+
+      .toggle button {
+        height: 26px;
+      }
+
+      .page-wrap {
+        padding: 64px 20px 0;
+        grid-template-columns: 1fr;
+        max-width: 680px;
+        margin: 0 auto;
+      }
+
+      .page-left {
+        position: static;
+        width: 100%;
+        padding-left: 0;
+        margin-bottom: 28px;
+      }
+
+      .page-img {
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 0 0 8px var(--mat), 0 2px 10px 10px rgba(58, 53, 80, .06);
+      }
+
+      .page-meta {
+        width: 100%;
+        max-width: 420px;
+        margin-top: 20px;
+      }
+
+      .p-title {
+        font-size: 36px;
+      }
+
+      .p-epithet {
+        font-size: 18px;
+      }
+
+      .p-quote {
+        font-size: 15px;
+      }
+
+      .chips {
+        gap: 8px;
+      }
+
+      .chip {
+        height: 36px;
+        font-size: 11px;
+      }
+
+      .action-row {
+        flex-direction: column;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        height: 48px;
+        width: 100%;
+      }
+
+      .acc-head {
+        min-height: 46px;
+      }
+
+      .collection-band {
+        margin-top: 48px;
+        padding: 30px 0 60px max(20px, calc((100vw - 640px) / 2));
+      }
+
+      .collection-band h2 {
+        margin-left: 0;
+      }
+
+      .collection-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 16px;
+        padding-right: 20px;
+        scrollbar-width: none;
+      }
+
+      .collection-row::-webkit-scrollbar {
+        display: none;
+      }
+
+      .collection-row .card {
+        width: 150px;
+        scroll-snap-align: start;
+      }
+
+      section#list {
+        padding: 76px 20px 60px;
+      }
+
+      .list-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 28px 16px;
+      }
+
+      .list-grid .card {
+        width: 100%;
+      }
+
+      aside.drawer {
+        width: min(88vw, 380px);
+        padding: 22px 20px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .headline {
+        font-size: min(13vw, 26vh);
+        white-space: nowrap;
+        word-spacing: normal;
+      }
+
+      .caption {
+        bottom: 18px;
+      }
+
+      .enter {
+        position: static;
+        margin-top: 10px;
+      }
+
+      .hint {
+        display: none;
+      }
+
+      .arrows {
+        left: auto;
+        right: 16px;
+        bottom: 18px;
+        top: auto;
+        flex-direction: row;
+      }
+
+      .toggle {
+        top: 60px;
+        bottom: auto;
+        right: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0s !important;
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <button class="logo" id="logoBtn" type="button">Aditi ✨</button>
+    <nav class="nav-links" aria-label="Main">
+      <button type="button" id="navHall">Hall</button>
+      <button type="button" id="navMemories">Saari Memories</button>
+      <button type="button" id="navNote">Birthday Letter 💌</button>
+      <span>Gondass Bal 🌸</span>
+    </nav>
+    <div class="nav-right">
+      <div class="date-pill">
+        <span class="date-dot"></span>
+        <span>19 DEC 2007 🎂</span>
+      </div>
+      <button class="note-pill" id="notePillBtn" type="button">Birthday Note 💛</button>
+      <button class="icon-btn icon-fav" id="favDrawerBtn" type="button" aria-label="Open birthday note and keepsakes">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z" />
+        </svg>
+        <span class="fav-badge" id="favBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="gallery">
+    <div id="veil"></div>
+  </main>
+
+  <div class="gui" id="gui">
+    <div class="arrows">
+      <button class="arrow-btn" id="prevBtn" type="button" aria-label="Previous memory">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M11 6l-6 6 6 6" />
+        </svg>
+      </button>
+      <button class="arrow-btn" id="nextBtn" type="button" aria-label="Next memory">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="hint" id="hint">
+      <span class="mask"><span class="mask-inner" id="hintLine1">Scroll ya drag karke aage chalo ✨</span></span>
+      <span class="mask"><span class="mask-inner" id="hintLine2">Kisi bhi frame pe click karo 👀</span></span>
+    </div>
+
+    <div class="toggle" role="group" aria-label="View mode">
+      <button type="button" id="toggleGallery" class="on">HALL</button>
+      <button type="button" id="toggleList">LIST</button>
+    </div>
+
+    <div class="caption" id="caption">
+      <p class="kicker mask"><span class="mask-inner">HAPPY BIRTHDAY ADITI · 19 DEC 🎂✨</span></p>
+      <h1 class="headline mask" id="headline"><span class="mask-inner">MEMORY HALL</span></h1>
+      <button class="enter mask" id="enterBtn" type="button"><span class="mask-inner">SAARI MEMORIES DEKHO →</span></button>
+    </div>
+  </div>
+
+  <div id="pill">OPEN THIS MEMORY ✨</div>
+
+  <section id="page" aria-hidden="true">
+    <div class="page-wrap">
+      <div class="page-left">
+        <div class="page-img" id="pageImg">
+          <div class="img-placeholder">
+            <strong id="phTitle">Memory 01</strong>
+            <span>Place photo in photos/1.jpg</span>
+          </div>
+        </div>
+        <div class="page-meta">
+          <span class="meta-tag" id="pCount">01 / 30</span>
+          <span class="meta-tag">19 DEC 2007 · ADITI 🎂</span>
+          <button class="meta-fav" id="saveFavBtn" type="button" aria-label="Save to keepsakes">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z" />
+            </svg>
+            <span id="saveFavText">Save 💛</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="page-right">
+        <div class="p-kicker" id="pKicker">MEMORY NO. 01 · ADITI KA KHAS MUSEUM ✨</div>
+        <h1 class="p-title" id="pTitle"></h1>
+        <div class="p-epithet" id="pEpithet"></div>
+        <blockquote class="p-quote" id="pQuote" style="margin-left:0;margin-right:0;"></blockquote>
+        <div class="p-dedication">Sirf Aditi ke liye · Kiti god distiye hamesha 🥹💛</div>
+
+        <div class="trait-box">
+          <div class="opt-label">ADITI KI KHASIYAT ✨ <span id="lblTrait">Aapki Aankhein 👀</span></div>
+          <div class="chips" id="traitChips">
+            <button type="button" class="chip on" data-trait="Aapki Aankhein 👀">Aapki Aankhein 👀</button>
+            <button type="button" class="chip" data-trait="Kiti God &amp; Caring 🥹">Kiti God &amp; Caring 🥹</button>
+            <button type="button" class="chip" data-trait="Gondass Bal 🌸">Gondass Bal 🌸</button>
+            <button type="button" class="chip" data-trait="Full Energetic &amp; Dashing 🔥">Full Energetic &amp; Dashing 🔥</button>
+            <button type="button" class="chip" data-trait="Mast Swabhav 🌷">Mast Swabhav 🌷</button>
+            <button type="button" class="chip" data-trait="Biryani &amp; Gulab Jamun 🍛🍮">Biryani &amp; Gulab Jamun 🍛🍮</button>
+          </div>
+          <div class="trait-note" id="traitNote"></div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="openLetterFromPage">BIRTHDAY LETTER PADHO 💌 →</button>
+          <button type="button" class="btn-secondary" id="nextMemoryBtn">AGLI MEMORY →</button>
+        </div>
+
+        <div class="acc" id="acc">
+          <div class="acc-item">
+            <button type="button" class="acc-head">
+              <span>Sundarta &amp; Aankhein ✨</span>
+              <span class="acc-plus">+</span>
+            </button>
+            <div class="acc-body">
+              <p>Aapki aankhein hayeee… aur wo cute si muskaan! Kiti god distiye jab bhi aap hasti ho—ekdam sabka din khushnuma kar deti ho. 💛👀</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button type="button" class="acc-head">
+              <span>Swabhav &amp; Energy 🌸🔥</span>
+              <span class="acc-plus">+</span>
+            </button>
+            <div class="acc-body">
+              <p>Gondass bal hone ke saath-saath itni caring aur full energetic! Aapka behaviour itna pyaara hai ki har koi aapki tareef kiye bina nahi reh sakta. 🤍✨</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button type="button" class="acc-head">
+              <span>Birthday Party · 19 Dec 🍛🍮</span>
+              <span class="acc-plus">+</span>
+            </button>
+            <div class="acc-body">
+              <p>Kal aapka special din hai (19 Dec 2007)! Taiyaar raho—garma-garam masaledar Biryani aur meethe Gulab Jamun ke saath ekdum shaandaar celebration hone wala hai! 🎂🎉</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collection-band">
+      <h2>AUR BHI MEMORIES ✨</h2>
+      <div class="collection-row" id="collectionRow"></div>
+    </div>
+  </section>
+
+  <section id="list" aria-hidden="true">
+    <h2 id="listHeading">ADITI — SAARI 30 MEMORIES 💛</h2>
+    <p class="list-sub">Har tasveer mein aapki muskaan, aapki mast energy aur ek pyaari si yaad basi hai ✨</p>
+    <div class="list-grid" id="listGrid"></div>
+  </section>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>BIRTHDAY NOTE 💌</h2>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="Close drawer">×</button>
+    </div>
+    <div class="drawer-scroll">
+      <div class="letter-card">
+        <div class="letter-date">19 DECEMBER 2007 · JANMDIN MUBARAK ADITI 🎂</div>
+        <p>Pyaari Aditi (hamari Gondass Bal 🌸),</p>
+        <p>Yeh poora Memory Hall sirf aapke liye banaya hai! Kiti god distiye aap har ek photo mein—aur sach kahun toh aapki aankhein hayeee, ekdam jaadu hai unmein! 👀✨</p>
+        <p>Aap jitni cute aur dashing ho, utni hi caring aur dil ki saaf bhi ho. Aapki energy aur pyaara swabhav har jagah khushiyaan bhar deta hai. 💛</p>
+        <p>Aaj aur kal aapke birthday par bas yahi dua hai ki aap hamesha hasti raho—aur haan, mast Biryani aur garma-garam Gulab Jamun dabake enjoy karo! 🍛🍮🎉</p>
+        <p class="letter-sign">Happy Birthday in advance, Sabse Best Aditi! 🥹💫</p>
+      </div>
+
+      <div class="fav-section-title">PASANDIDA FRAMES (SAVED) 💛</div>
+      <div id="favList"></div>
+    </div>
+    <div class="drawer-foot">
+      <div class="treat-row">
+        <span>BIRTHDAY TREAT 🎂</span>
+        <span>BIRYANI 🍛 + GULAB JAMUN 🍮</span>
+      </div>
+      <button type="button" class="back-hall-btn" id="drawerBackBtn">WAPAS MEMORY HALL CHALO →</button>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ── Expandable Photo Configuration ──────────────────────────────────────
+    // Change PHOTO_COUNT anytime you add more numbered photos (31, 32, ...) in ./photos/
+    const PHOTO_COUNT = 30;
+    const PHOTO_FOLDER = 'photos';
+    const PHOTO_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
+
+    // ── 30 Unique Hindi & Marathi Admiring Frames for Aditi ─────────────────
+    const BASE_MEMORIES = [
+      {
+        title: 'Kiti God Distiye 🥹💛',
+        epithet: 'Ekdam pyaari aur dil jeet lene wali muskaan',
+        tag: 'Kiti God ✨',
+        quote: 'Kiti god distiye yaar! Bina kisi filter ya show-off ke, aapki ek natural si smile hi poori duniya ko khoobsurat bana deti hai. 🌸'
+      },
+      {
+        title: 'Aapki Aankhein Hayeee 👀✨',
+        epithet: 'Jinmein poori kahaani aur jaadu basta hai',
+        tag: 'Pretty Eyes 👀',
+        quote: 'Aapki aankhein hayeee… itni expressive aur chamakdaar hain ki jab aap khush hoti ho toh aankhon se hi sab kuch keh jaati ho! 💫'
+      },
+      {
+        title: 'Gondass Bal 🌸',
+        epithet: 'Sabse cute aur laadli shakhsiyat',
+        tag: 'Gondass Bal 💛',
+        quote: 'Bilkul ek gondass bal ki tarah masoom aur pyari! Aapke saath waqt kab nikal jaata hai, pata hi nahi chalta. 🥰'
+      },
+      {
+        title: 'Dil Ki Caring Queen 🤍',
+        epithet: 'Sabka khayal rakhna jinki aadat hai',
+        tag: 'Bahut Caring 🥹',
+        quote: 'Itni zyada caring ho aap—chhoti se chhoti baat yaad rakhna aur mushkil waqt mein sabse pehle saath khade rehna aapki sabse badi khoobi hai. 💛'
+      },
+      {
+        title: 'Full Energetic Fire 🔥',
+        epithet: 'Jahan Aditi wahan masti aur positive vibes',
+        tag: 'Full Energy ⚡',
+        quote: 'Kitni bhi thakan ho, Aditi ki entry hote hi mahol ekdam energetic aur mast ho jaata hai! Aapki vibe alag hi level par hai. 🚀✨'
+      },
+      {
+        title: 'Ekdam Dashing Andaaz 😎',
+        epithet: 'Style, confidence aur class ka perfect mix',
+        tag: 'Dashing ✨',
+        quote: 'Kya dashing personality hai! Chahe simple look ho ya party dress, aap har jagah alag hi chamakti ho. 👑🔥'
+      },
+      {
+        title: 'Biryani Ki Shaukeen 🍛🔥',
+        epithet: 'Khush hone ka sabse tasty raasta',
+        tag: 'Biryani Love 🍛',
+        quote: 'Garma-garam dum Biryani ki khushbu aur Aditi ke chehre ki chamak—dono ek saath dekhne laayak hote hain! Kal toh full feast banega. 😋'
+      },
+      {
+        title: 'Gulab Jamun Jaisi Sweet 🍮',
+        epithet: 'Meethi baatein aur pyara sa dil',
+        tag: 'Gulab Jamun 🍮',
+        quote: 'Bilkul apne favourite garma-garam Gulab Jamun jaisi sweet ho aap! Aapse baat karke har kisi ka mood meetha ho jaata hai. 💛✨'
+      },
+      {
+        title: 'Tujha Swabhav Lakh Molacha 🌷',
+        epithet: 'Sundarta ke saath sabse pyara behaviour',
+        tag: 'Best Behaviour 🤍',
+        quote: 'Chehre ki sundarta toh sab dekhte hain, par aapka pyara behaviour aur sabki izzat karne ka tareeka aapko sabse khaas banata hai. 🙏✨'
+      },
+      {
+        title: '19 Dec Ki Jaan 🎂✨',
+        epithet: '19 December 2007 ko aayi sabse pyari roshni',
+        tag: '19 Dec 2007 🎉',
+        quote: '19 Dec 2007 ka din sabse lucky tha kyunki us din Aditi aayi! Har saal aap aur zyada smart, cute aur kamal hoti ja rahi ho. 🥳💛'
+      },
+      {
+        title: 'Nazar Na Lage 🧿💫',
+        epithet: 'Itni pyari tasveer ki bas dekhte raho',
+        tag: 'Nazar Na Lage 🧿',
+        quote: 'Is frame ko dekh kar bas ek hi baat dil se nikalti hai—Kiti chan distiye, Bhagwan kare aapko kabhi kisi ki nazar na lage! 🧿🌸'
+      },
+      {
+        title: 'Hasi Jo Dil Chhoo Le 😊',
+        epithet: 'Aapki khilkhilahat sabse pyara sangeet',
+        tag: 'Sweet Smile 😊',
+        quote: 'Jab aap dil khol ke hasti ho na, toh aas-paas ki saari tension gayab ho jaati hai. Yeh hasi hamesha aise hi barkarar rahe! ✨'
+      },
+      {
+        title: 'Tujhe Dolyat Jadoo Aahe ✨',
+        epithet: 'Aankhon ki chamak jo lafzon se pare hai',
+        tag: 'Magic Eyes 👀',
+        quote: 'Tujhe dolyat kharach ek jadoo aahe! Chandni bhi sharma jaaye jab aapki aankhein khushi se chamakti hain. 🌙💛'
+      },
+      {
+        title: 'Mast Masti Mood 🥳',
+        epithet: 'Masti, hasi aur befikr yaadein',
+        tag: 'Full Masti 🎈',
+        quote: 'Yeh photo yaad dilati hai ki aapke saath har chhota moment ek bada celebration ban jaata hai. Aise hi bindass raho! 😎✨'
+      },
+      {
+        title: 'Dil Se Apni Si 🤍',
+        epithet: 'Bina dikhawe ka sacha pyar aur apnapan',
+        tag: 'Pure Heart 🤍',
+        quote: 'Aapka saath itna sukoon deta hai ki har koi aapke paas comfortable feel karta hai. Aap sach mein ek heera ho! 💎'
+      },
+      {
+        title: 'Ekdam Kadak Frame 🔥',
+        epithet: 'Dashing look aur killer attitude',
+        tag: 'Kadak Look 😎',
+        quote: 'Marathi mein bole toh ekdam kadak! Attitude bhi classy aur dil bhi naram—yeh combo sirf Aditi ke paas milta hai. 🔥💛'
+      },
+      {
+        title: 'Chhoti Chhoti Khushiyan 🌸',
+        epithet: 'Har pal ko khoobsurat banane ka hunar',
+        tag: 'Cute Moments 🌷',
+        quote: 'Chhoti si baat par khush ho jaana aur doosron ko bhi khush kar dena—yeh gondass si aadat hamesha zinda rakhna! 🥹✨'
+      },
+      {
+        title: 'Meethi Yaadein 🍯',
+        epithet: 'Jo waqt ke saath aur gehri hoti hain',
+        tag: 'Sweet Memory 💛',
+        quote: 'Saal beet jaayenge par yeh muskaan aur yeh yaadein hamesha dil ke sabse kareeb rahengi. Golden frame, golden girl! 🌟'
+      },
+      {
+        title: 'Tuzhi Maya Anmol Aahe 💛',
+        epithet: 'Aapki care aur apnapann sabse keemti hai',
+        tag: 'Caring Soul 🥹',
+        quote: 'Marathi mein kehte hain na—tuzhi maya khup goad aahe. Aap jis tarah apno ka khayal rakhti ho, wo sabko naseeb nahi hota. 🤍'
+      },
+      {
+        title: 'Roop Ki Rani 👑',
+        epithet: 'Pyaari soorat aur usse bhi pyari seerat',
+        tag: 'Queen Vibes 👑',
+        quote: 'Kiti sundar distiye! Soorat aur seerat dono mein number one—aapko dekh kar lagta hai jaise kisi shayar ki kavita sach ho gayi ho. ✨'
+      },
+      {
+        title: 'Non-Stop Vibe ⚡',
+        epithet: 'Thakna toh dictionary mein hai hi nahi',
+        tag: 'Energetic 🔥',
+        quote: 'Subah ho ya raat, Aditi ki energy kabhi low nahi hoti! Hamesha ready for fun, food, and endless photos. 📸⚡'
+      },
+      {
+        title: 'Shant & Samajhdar 🌙',
+        epithet: 'Masti ke peeche ek bahut samajhdar dil',
+        tag: 'Graceful 🌙',
+        quote: 'Jitni chanchal aur cute ho, zaroorat padne par utni hi samajhdar aur mature bhi ho. Sab kuch balance karna jaanti ho aap! 💛'
+      },
+      {
+        title: 'Biryani + Jamun Date 🍛🍮',
+        epithet: 'Duniya ki sabse best treat combo',
+        tag: 'Foodie Queen 😋',
+        quote: 'Koi puche Aditi ko kaise manayein? Bas ek plate Biryani aur do garma-garam Gulab Jamun laake rakh do—instant smile guarantee! 😂💛'
+      },
+      {
+        title: 'Phoolon Jaisi Nazakat 🌸',
+        epithet: 'Komal man aur pyaari baatein',
+        tag: 'Soft Heart 🌷',
+        quote: 'Phoolon jaisi nazakat aur baaton mein shahad jaisi mithas—aapki har ek ada mein ek pyaari si saadgi hai. 🌸✨'
+      },
+      {
+        title: 'Chand Si Chamak ✨',
+        epithet: 'Andhere mein bhi roshni failane wali',
+        tag: 'Glow Girl 💫',
+        quote: 'Is hall ke saare lanterns bhi kam pad jaayein, jab Aditi apni pyari si glow aur smile ke saath saamne aati hai! 🕯️💛'
+      },
+      {
+        title: 'Yaaron Ki Jaan 🤗',
+        epithet: 'Jinke bina har mehfil adhoori lagti hai',
+        tag: 'Best Company 🤗',
+        quote: 'Agar aap nahi ho toh plan boring hai—aapke hone se hi har hangout yaadgaar aur zabardast banta hai! 🎉'
+      },
+      {
+        title: 'Sona Sa Dil 💛',
+        epithet: 'Khara sona jaisa behaviour',
+        tag: 'Heart of Gold 💛',
+        quote: 'Kisi ke liye kabhi bura na sochna aur sabke liye achha chahna—aapka dil sach mein 24-carat gold hai, Aditi! ✨'
+      },
+      {
+        title: 'December Ki Dhup ☀️',
+        epithet: 'Sardiyon mein pyari si garmahat',
+        tag: 'Winter Glow ☀️',
+        quote: 'December ki thand mein bhi aapki presence dhoop jaisi pyari aur sukoon dene wali lagti hai. Warmest soul ever! 🧣💛'
+      },
+      {
+        title: 'Kal Ka Celebration 🎂🎈',
+        epithet: 'Happy Birthday Eve ke naam ek khoobsurat frame',
+        tag: 'Birthday Eve 🎂',
+        quote: 'Bas kuch ghante aur… phir aapka janmdin! Aane wala saal aapke liye dher saari khushiyaan, kamyabi aur biryani leke aaye! 🥳🍛'
+      },
+      {
+        title: 'Hamesha Hamari Aditi 👑💛',
+        epithet: 'Is poore Memory Hall ki shaan',
+        tag: 'Forever Aditi ✨',
+        quote: 'Chahe jitni bhi photos aur add ho jaayein, is museum ki sabse khoobsurat kahani hamesha aap hi rahogi. Janmdin mubarak, Gondass Bal! 🎂🌸'
+      }
+    ];
+
+    const MEMORIES = Array.from({ length: PHOTO_COUNT }, (_, i) => {
+      const base = BASE_MEMORIES[i % BASE_MEMORIES.length];
+      const num = i + 1;
+      return {
+        num,
+        labelNum: String(num).padStart(2, '0'),
+        title: i < BASE_MEMORIES.length ? base.title : `${base.title} · ${num}`,
+        epithet: base.epithet,
+        tag: base.tag,
+        quote: base.quote
+      };
+    });
+
+    const TRAIT_NOTES = {
+      'Aapki Aankhein 👀': 'Aapki aankhein hayeee… itni pyari aur expressive ki dekhte hi din ban jaaye! ✨💛',
+      'Kiti God & Caring 🥹': 'Kiti god distiye aur dil ki itni caring—sabka khayal rakhna koi Aditi se seekhe! 🤍🌸',
+      'Gondass Bal 🌸': 'Ekdam gondass bal! Bina koshish kiye itni cute aur pyaari lagti ho hamesha. 🥰✨',
+      'Full Energetic & Dashing 🔥': 'Jab Aditi entry maarti hai toh poori vibe energetic aur ekdam dashing ho jaati hai! 😎💫',
+      'Mast Swabhav 🌷': 'Itna pyara behaviour aur meethi baatein—dil jeet lene ki aadat hai inhe! 👑💛',
+      'Biryani & Gulab Jamun 🍛🍮': 'Garma-garam Biryani aur meetha Gulab Jamun… bas itna mil jaaye toh Aditi sabse khush! 😋🎂'
+    };
+
+    // ── Smart Photo Loader (./photos/1.jpg, .jpeg, .png, .webp) ─────────────
+    const resolvedPhotoUrls = new Array(PHOTO_COUNT).fill(null);
+
+    function applyPhotoToElement(el, idx) {
+      if (!el) return;
+      el.dataset.memIdx = String(idx);
+      const url = resolvedPhotoUrls[idx];
+      if (url) {
+        el.style.backgroundImage = `url("${url}")`;
+        el.classList.add('has-photo');
+      } else {
+        el.style.backgroundImage = 'linear-gradient(160deg, #2E2936 0%, #1B1821 100%)';
+        el.classList.remove('has-photo');
+      }
+    }
+
+    function refreshAllDomPhotos() {
+      document.querySelectorAll('[data-mem-idx]').forEach((el) => {
+        applyPhotoToElement(el, Number(el.dataset.memIdx));
+      });
+    }
+
+    // ── Queries & Helpers ───────────────────────────────────────────────────
+    const smallMQ = window.matchMedia('(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)');
+    const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const isSmall = () => smallMQ.matches;
+    const isPortraitSmall = () => smallMQ.matches && window.innerHeight > window.innerWidth;
+    const isReduced = () => reducedMQ.matches;
+    const getU = () => (isSmall() ? 1 : Math.min(window.innerWidth / 1440, window.innerHeight / 900));
+
+    // ── DOM References ──────────────────────────────────────────────────────
+    const navEl = document.getElementById('nav');
+    const galleryEl = document.getElementById('gallery');
+    const veilEl = document.getElementById('veil');
+    const guiEl = document.getElementById('gui');
+    const hintLine1 = document.getElementById('hintLine1');
+    const hintLine2 = document.getElementById('hintLine2');
+    const captionEl = document.getElementById('caption');
+    const headlineEl = document.getElementById('headline');
+    const enterBtn = document.getElementById('enterBtn');
+    const pillEl = document.getElementById('pill');
+    const toggleGalleryBtn = document.getElementById('toggleGallery');
+    const toggleListBtn = document.getElementById('toggleList');
+
+    const pageEl = document.getElementById('page');
+    const pageImgEl = document.getElementById('pageImg');
+    const phTitleEl = document.getElementById('phTitle');
+    const pKickerEl = document.getElementById('pKicker');
+    const pTitleEl = document.getElementById('pTitle');
+    const pEpithetEl = document.getElementById('pEpithet');
+    const pQuoteEl = document.getElementById('pQuote');
+    const pCountEl = document.getElementById('pCount');
+    const saveFavBtn = document.getElementById('saveFavBtn');
+    const saveFavText = document.getElementById('saveFavText');
+    const traitNoteEl = document.getElementById('traitNote');
+    const lblTraitEl = document.getElementById('lblTrait');
+    const collectionRowEl = document.getElementById('collectionRow');
+
+    const listEl = document.getElementById('list');
+    const listGridEl = document.getElementById('listGrid');
+    const listHeadingEl = document.getElementById('listHeading');
+
+    const drawerEl = document.getElementById('drawer');
+    const favListEl = document.getElementById('favList');
+    const favBadgeEl = document.getElementById('favBadge');
+
+    listHeadingEl.textContent = `ADITI — SAARI ${PHOTO_COUNT} MEMORIES 💛`;
+
+    // ── Headline Link Positioning ───────────────────────────────────────────
+    function positionEnterLink() {
+      if (isSmall()) {
+        enterBtn.style.left = '';
+        return;
+      }
+      const hRect = headlineEl.getBoundingClientRect();
+      const cRect = captionEl.getBoundingClientRect();
+      const u = getU();
+      enterBtn.style.left = `${hRect.right - cRect.left + 26 * u}px`;
+    }
+
+    // ── Three.js Scene ──────────────────────────────────────────────────────
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    galleryEl.insertBefore(renderer.domElement, veilEl);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x26232C);
+    scene.fog = new THREE.Fog(0x26232C, 10, 46);
+
+    const camera = new THREE.PerspectiveCamera(
+      window.innerWidth >= window.innerHeight ? 56 : 70,
+      window.innerWidth / window.innerHeight,
+      0.05,
+      100
+    );
+
+    scene.add(new THREE.HemisphereLight(0xfffdf6, 0xe9cfa6, 1.55));
+    scene.add(new THREE.AmbientLight(0xfff6e6, 0.55));
+
+    const R = 18;
+    const RIN = 12.2;
+    const H = 6.2;
+    const PW = 1.36;
+    const PH = 1.36 * 763 / 567;
+    const PY = 1.95;
+
+    function makeVertGradTex(stops) {
+      const cv = document.createElement('canvas');
+      cv.width = 4;
+      cv.height = 256;
+      const ctx = cv.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      for (const [t, c] of stops) g.addColorStop(t, c);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 4, 256);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const outerWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(R, R, H, 160, 1, true),
+      new THREE.MeshBasicMaterial({
+        map: makeVertGradTex([
+          [0, '#1C1A21'],
+          [0.2, '#2A2730'],
+          [0.6, '#2A2730'],
+          [0.86, '#25222B'],
+          [1, '#18161C']
+        ]),
+        side: THREE.BackSide
+      })
+    );
+    outerWall.position.y = 3.1;
+    scene.add(outerWall);
+
+    const innerPillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true),
+      new THREE.MeshBasicMaterial({
+        map: makeVertGradTex([
+          [0, '#1E1C23'],
+          [0.3, '#2E2B35'],
+          [0.8, '#2A2730'],
+          [1, '#1A181F']
+        ]),
+        side: THREE.FrontSide
+      })
+    );
+    innerPillar.position.y = 3.1;
+    scene.add(innerPillar);
+
+    const floorCv = document.createElement('canvas');
+    floorCv.width = 1024;
+    floorCv.height = 1024;
+    const fCtx = floorCv.getContext('2d');
+    const fg = fCtx.createRadialGradient(512, 512, 512 * RIN / R, 512, 512, 512);
+    fg.addColorStop(0, '#16141A');
+    fg.addColorStop(0.55, '#1F1D24');
+    fg.addColorStop(1, '#18161C');
+    fCtx.fillStyle = fg;
+    fCtx.fillRect(0, 0, 1024, 1024);
+    const floorTex = new THREE.CanvasTexture(floorCv);
+    floorTex.colorSpace = THREE.SRGBColorSpace;
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(R, 160),
+      new THREE.MeshBasicMaterial({ map: floorTex })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const ceiling = new THREE.Mesh(
+      new THREE.CircleGeometry(R, 160),
+      new THREE.MeshBasicMaterial({ color: 0x211E26, side: THREE.BackSide })
+    );
+    ceiling.rotation.x = -Math.PI / 2;
+    ceiling.position.y = H;
+    scene.add(ceiling);
+
+    // Glow texture
+    const glowCv = document.createElement('canvas');
+    glowCv.width = 256;
+    glowCv.height = 512;
+    const gCtx = glowCv.getContext('2d');
+    gCtx.save();
+    gCtx.translate(128, 186);
+    gCtx.scale(1, 1.3);
+    const gg = gCtx.createRadialGradient(0, 0, 0, 0, 0, 128);
+    gg.addColorStop(0, 'rgba(255, 196, 120, 0.95)');
+    gg.addColorStop(0.32, 'rgba(255, 196, 120, 0.59)');
+    gg.addColorStop(0.66, 'rgba(255, 196, 120, 0.19)');
+    gg.addColorStop(1, 'rgba(255, 196, 120, 0)');
+    gCtx.fillStyle = gg;
+    gCtx.fillRect(-128, -186 / 1.3, 256, 512 / 1.3);
+    gCtx.restore();
+
+    gCtx.globalCompositeOperation = 'destination-in';
+    const gm = gCtx.createLinearGradient(0, 0, 0, 512);
+    gm.addColorStop(0, 'rgba(0,0,0,1)');
+    gm.addColorStop(0.4, 'rgba(0,0,0,1)');
+    gm.addColorStop(0.7, 'rgba(0,0,0,0.16)');
+    gm.addColorStop(0.9, 'rgba(0,0,0,0)');
+    gm.addColorStop(1, 'rgba(0,0,0,0)');
+    gCtx.fillStyle = gm;
+    gCtx.fillRect(0, 0, 256, 512);
+
+    const glowTex = new THREE.CanvasTexture(glowCv);
+    glowTex.colorSpace = THREE.SRGBColorSpace;
+    const glowMat = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      transparent: true,
+      depthWrite: false,
+      fog: true
+    });
+
+    // Shadow texture
+    const shadCv = document.createElement('canvas');
+    shadCv.width = 256;
+    shadCv.height = 256;
+    const sCtx = shadCv.getContext('2d');
+    const sg = sCtx.createRadialGradient(128, 128, 128 * 0.25, 128, 128, 128);
+    sg.addColorStop(0, 'rgba(0,0,0,0.5)');
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    sCtx.fillStyle = sg;
+    sCtx.fillRect(0, 0, 256, 256);
+    const shadTex = new THREE.CanvasTexture(shadCv);
+    const shadMat = new THREE.MeshBasicMaterial({
+      map: shadTex,
+      transparent: true,
+      depthWrite: false,
+      fog: true
+    });
+
+    const frameMat = new THREE.MeshBasicMaterial({ color: 0xB8893E });
+
+    function makeBentGlowGeo(rr, sign) {
+      const geo = new THREE.PlaneGeometry(1.75 * PW, 1.6 * PH, 32, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = sign * (rr - Math.sqrt(rr * rr - x * x));
+        pos.setZ(i, z);
+      }
+      pos.needsUpdate = true;
+      return geo;
+    }
+
+    const outerGlowGeo = makeBentGlowGeo(17.98, 1);
+    const innerGlowGeo = makeBentGlowGeo(12.22, -1);
+    const shadGeo = new THREE.PlaneGeometry(1.25 * PW, 1.18 * PH);
+    const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.06);
+    const printGeo = new THREE.PlaneGeometry(PW, PH);
+    const labelGeo = new THREE.PlaneGeometry(0.92, 0.92 * 260 / 640);
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+    // Label textures (one per memory)
+    const labelMaterials = MEMORIES.map((m) => {
+      const cv = document.createElement('canvas');
+      cv.width = 640;
+      cv.height = 260;
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+      return {
+        cv,
+        tex,
+        mem: m,
+        mat: new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          depthWrite: false,
+          fog: true
+        })
+      };
+    });
+
+    function drawLabels() {
+      for (const item of labelMaterials) {
+        const { cv, tex, mem } = item;
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, 640, 260);
+        ctx.fillStyle = '#F2ECE2';
+        ctx.font = '500 50px "Newsreader", Georgia, serif';
+        ctx.fillText(mem.tag, 30, 82);
+        ctx.font = 'italic 400 44px "Newsreader", Georgia, serif';
+        ctx.fillText(mem.title, 30, 148);
+        ctx.fillStyle = 'rgba(242, 236, 226, 0.7)';
+        ctx.font = '400 28px "DM Mono", ui-monospace, monospace';
+        ctx.fillText(`MEMORY ${mem.labelNum} · 19 DEC`, 30, 212);
+        tex.needsUpdate = true;
+      }
+    }
+
+    // Persistent CanvasTexture per memory (same proven mechanism as wall labels)
+    const memoryTextures = MEMORIES.map((m) => {
+      const cv = document.createElement('canvas');
+      cv.width = 1024;
+      cv.height = 1024;
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+
+      const ctx = cv.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 1024, 1024);
+      g.addColorStop(0, '#322C3B');
+      g.addColorStop(1, '#1A1720');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      ctx.strokeStyle = 'rgba(184, 137, 62, 0.35)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(48, 48, 928, 928);
+
+      ctx.fillStyle = '#F3B562';
+      ctx.font = '400 36px "DM Mono", ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`MEMORY ${m.labelNum}`, 512, 440);
+
+      ctx.fillStyle = '#F2ECE2';
+      ctx.font = 'italic 400 44px "Newsreader", Georgia, serif';
+      ctx.fillText(m.title, 512, 515);
+
+      ctx.fillStyle = 'rgba(242, 236, 226, 0.45)';
+      ctx.font = '400 26px "DM Mono", ui-monospace, monospace';
+      ctx.fillText(`photos/${m.num}.jpg`, 512, 595);
+
+      tex.needsUpdate = true;
+      return {
+        cv,
+        tex,
+        mat: new THREE.MeshBasicMaterial({ map: tex })
+      };
+    });
+
+    function drawPhotoOnFrame(idx, img) {
+      const entry = memoryTextures[idx];
+      if (!entry) return;
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      if (!iw || !ih) return;
+
+      const { cv, tex } = entry;
+      const cw = cv.width;
+      const ch = cv.height;
+      const ctx = cv.getContext('2d');
+
+      ctx.fillStyle = '#231F29';
+      ctx.fillRect(0, 0, cw, ch);
+
+      const frameAspect = PW / PH;
+      const imgAspect = iw / ih;
+      let dw = cw;
+      let dh = ch;
+      if (imgAspect > frameAspect) {
+        dw = cw * (imgAspect / frameAspect);
+      } else {
+        dh = ch * (frameAspect / imgAspect);
+      }
+      const dx = (cw - dw) / 2;
+      const dy = (ch - dh) / 2;
+
+      ctx.drawImage(img, dx, dy, dw, dh);
+      tex.needsUpdate = true;
+    }
+
+    function loadSinglePhoto(idx) {
+      return new Promise((resolve) => {
+        const num = idx + 1;
+        let extIdx = 0;
+        const img = new Image();
+        img.onload = () => {
+          resolvedPhotoUrls[idx] = img.src;
+          drawPhotoOnFrame(idx, img);
+          refreshAllDomPhotos();
+          resolve(true);
+        };
+        img.onerror = () => {
+          extIdx++;
+          if (extIdx < PHOTO_EXTS.length) {
+            img.src = `${PHOTO_FOLDER}/${num}.${PHOTO_EXTS[extIdx]}`;
+          } else {
+            resolve(false);
+          }
+        };
+        img.src = `${PHOTO_FOLDER}/${num}.${PHOTO_EXTS[0]}`;
+      });
+    }
+
+    // Build 3D Corridor Frames
+    const printMeshes = [];
+    const outerPrintMeshes = [];
+
+    function addFrameGroup(wall, angle, memIdx) {
+      const g = new THREE.Group();
+      const r = wall === 'outer' ? 17.98 : 12.22;
+      const gx = r * Math.cos(angle);
+      const gz = r * Math.sin(angle);
+      g.position.set(gx, 0, gz);
+      if (wall === 'outer') {
+        g.lookAt(0, 0, 0);
+      } else {
+        g.lookAt(gx * 2, 0, gz * 2);
+      }
+
+      const glow = new THREE.Mesh(wall === 'outer' ? outerGlowGeo : innerGlowGeo, glowMat);
+      glow.position.set(0, PY + 0.276 * PH, 0.005);
+      g.add(glow);
+
+      const shad = new THREE.Mesh(shadGeo, shadMat);
+      shad.position.set(0.05, PY - 0.06, 0.01);
+      g.add(shad);
+
+      const frame = new THREE.Mesh(frameGeo, frameMat);
+      frame.position.set(0, PY, 0.045);
+      g.add(frame);
+
+      const printMesh = new THREE.Mesh(printGeo, memoryTextures[memIdx].mat);
+      printMesh.position.set(0, PY, 0.077);
+      printMesh.userData = { memIdx, wall, angle };
+      g.add(printMesh);
+      printMeshes.push(printMesh);
+      if (wall === 'outer') outerPrintMeshes.push(printMesh);
+
+      const label = new THREE.Mesh(labelGeo, labelMaterials[memIdx].mat);
+      label.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.42, 0.02);
+      g.add(label);
+
+      scene.add(g);
+    }
+
+    const OUTER_SLOTS = Math.max(36, PHOTO_COUNT);
+    const INNER_SLOTS = Math.max(24, Math.round(OUTER_SLOTS * 2 / 3));
+
+    for (let s = 0; s < OUTER_SLOTS; s++) {
+      addFrameGroup('outer', s * (2 * Math.PI / OUTER_SLOTS), s % PHOTO_COUNT);
+    }
+    for (let k = 0; k < INNER_SLOTS; k++) {
+      const offsetIdx = (k + Math.floor(PHOTO_COUNT / 2)) % PHOTO_COUNT;
+      addFrameGroup('inner', (k + 0.5) * (2 * Math.PI / INNER_SLOTS), offsetIdx);
+    }
+
+    // ── Camera Pose & Animation State ───────────────────────────────────────
+    const STEP = (2 * Math.PI) / OUTER_SLOTS;
+
+    function getWalkOffset() {
+      return isPortraitSmall() ? 0.14 + 0.9 * STEP : 0.14;
+    }
+
+    function getWalkPose(th) {
+      if (isPortraitSmall()) {
+        return { th, r: 15.4, yaw: -0.42, y: 1.90, pitch: -0.10 };
+      }
+      return { th, r: 15.6, yaw: -0.30, y: 1.92, pitch: -0.12 };
+    }
+
+    function getFocusPose(wall, th) {
+      const ps = isPortraitSmall();
+      return {
+        th,
+        r: wall === 'outer' ? (ps ? 18 - 5.2 : 18 - 4.26) : (ps ? 12.2 + 5.2 : 12.2 + 4.26),
+        yaw: wall === 'outer' ? Math.PI / 2 : -Math.PI / 2,
+        y: ps ? PY - 1.05 : PY - 0.52,
+        pitch: 0
+      };
+    }
+
+    const startD = getWalkOffset();
+    const startWalk = getWalkPose(startD);
+    let pose = {
+      th: startD + 0.16,
+      r: startWalk.r - 0.35,
+      yaw: startWalk.yaw,
+      y: startWalk.y,
+      pitch: startWalk.pitch
+    };
+    let walkTarget = startD;
+    let mode = 'walk';
+    let focusedMesh = null;
+    let lastMemIdx = 0;
+
+    let glide = null;
+    let introCam = null;
+
+    function applyPose(p) {
+      const cosT = Math.cos(p.th);
+      const sinT = Math.sin(p.th);
+      const px = p.r * cosT;
+      const py = p.y;
+      const pz = p.r * sinT;
+
+      const tx = sinT;
+      const tz = -cosT;
+      const nx = cosT;
+      const nz = sinT;
+
+      const dx = Math.cos(p.yaw) * tx + Math.sin(p.yaw) * nx;
+      const dz = Math.cos(p.yaw) * tz + Math.sin(p.yaw) * nz;
+
+      camera.position.set(px, py, pz);
+      camera.lookAt(px + dx, py + p.pitch, pz + dz);
+      camera.updateMatrixWorld();
+    }
+
+    applyPose(pose);
+
+    function setHintFocus(inFocus) {
+      if (inFocus) {
+        hintLine1.textContent = 'Photo kholne ke liye click karo 💛';
+        hintLine2.textContent = 'Peeche jaane ke liye Esc ya bahar click karo';
+      } else {
+        hintLine1.textContent = 'Scroll ya drag karke aage chalo ✨';
+        hintLine2.textContent = 'Kisi bhi frame pe click karo 👀';
+      }
+    }
+
+    function shortestAngle(target, current) {
+      const twoPi = 2 * Math.PI;
+      const diff = (((target - current + Math.PI) % twoPi) + twoPi) % twoPi - Math.PI;
+      return current + diff;
+    }
+
+    function startGlide(toPose, newMode, mesh) {
+      introCam = null;
+      mode = newMode;
+      focusedMesh = mesh || null;
+      if (mesh) lastMemIdx = mesh.userData.memIdx;
+      setHintFocus(newMode === 'focus');
+
+      const dur = isReduced() ? 0 : 0.95;
+      if (dur === 0) {
+        pose = { ...toPose };
+        glide = null;
+        if (newMode === 'walk') walkTarget = pose.th;
+        applyPose(pose);
+        updateAutoPill();
+        return;
+      }
+      glide = {
+        from: { ...pose },
+        to: { ...toPose },
+        elapsed: 0,
+        dur
+      };
+    }
+
+    function focusMesh(mesh) {
+      const th = shortestAngle(mesh.userData.angle, pose.th);
+      startGlide(getFocusPose(mesh.userData.wall, th), 'focus', mesh);
+      updateAutoPill();
+    }
+
+    function stepBack(addWheelDelta = 0) {
+      if (mode !== 'focus' && !glide) return;
+      const D = getWalkOffset();
+      const targetTh = pose.th + D;
+      walkTarget = targetTh + addWheelDelta;
+      hidePill();
+      startGlide(getWalkPose(targetTh), 'walk', null);
+    }
+
+    // ── Pill & Raycasting ───────────────────────────────────────────────────
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let pointerClientX = 0;
+    let pointerClientY = 0;
+    let hoveredMesh = null;
+    let viewOpen = false;
+    let drawerOpen = false;
+
+    function getMeshScreenRect(mesh) {
+      const hw = PW / 2;
+      const hh = PH / 2;
+      const corners = [
+        new THREE.Vector3(-hw, hh, 0),
+        new THREE.Vector3(hw, hh, 0),
+        new THREE.Vector3(hw, -hh, 0),
+        new THREE.Vector3(-hw, -hh, 0)
+      ];
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      mesh.updateWorldMatrix(true, false);
+      for (const c of corners) {
+        c.applyMatrix4(mesh.matrixWorld).project(camera);
+        const sx = (c.x * 0.5 + 0.5) * W;
+        const sy = (-c.y * 0.5 + 0.5) * H;
+        if (sx < minX) minX = sx;
+        if (sy < minY) minY = sy;
+        if (sx > maxX) maxX = sx;
+        if (sy > maxY) maxY = sy;
+      }
+      return { left: minX, top: minY, width: maxX - minX, height: maxY - minY };
+    }
+
+    function hidePill() {
+      pillEl.classList.remove('show');
+    }
+
+    function updateAutoPill() {
+      if (viewOpen || drawerOpen) {
+        hidePill();
+        return;
+      }
+      if (isSmall() && mode === 'focus' && focusedMesh) {
+        const rect = getMeshScreenRect(focusedMesh);
+        pillEl.style.left = `${rect.left + rect.width * 0.5}px`;
+        pillEl.style.top = `${rect.top + rect.height * 0.55}px`;
+        pillEl.classList.add('show');
+      } else if (!isSmall()) {
+        if (mode === 'focus' && focusedMesh && hoveredMesh === focusedMesh) {
+          pillEl.style.left = `${pointerClientX}px`;
+          pillEl.style.top = `${pointerClientY}px`;
+          pillEl.classList.add('show');
+        } else {
+          hidePill();
+        }
+      } else {
+        hidePill();
+      }
+    }
+
+    function raycastPrints(clientX, clientY) {
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(printMeshes, false);
+      return hits.length ? hits[0].object : null;
+    }
+
+    // ── Walking & Pointer Controls ──────────────────────────────────────────
+    let dragging = false;
+    let pointerDown = false;
+    let downX = 0;
+    let downY = 0;
+    let downAngle = 0;
+
+    galleryEl.addEventListener('pointerdown', (e) => {
+      if (viewOpen || drawerOpen) return;
+      pointerDown = true;
+      dragging = false;
+      downX = e.clientX;
+      downY = e.clientY;
+      downAngle = walkTarget;
+      galleryEl.setPointerCapture(e.pointerId);
+    });
+
+    galleryEl.addEventListener('pointermove', (e) => {
+      pointerClientX = e.clientX;
+      pointerClientY = e.clientY;
+
+      if (pointerDown) {
+        const dx = e.clientX - downX;
+        const dy = e.clientY - downY;
+        if (!dragging && Math.hypot(dx, dy) > 6) {
+          dragging = true;
+          galleryEl.classList.add('dragging');
+          galleryEl.classList.remove('over-print');
+          hidePill();
+          if (mode === 'focus') {
+            stepBack();
+            downAngle = walkTarget;
+          }
+        }
+        if (dragging) {
+          introCam = null;
+          const sens = isSmall() ? 0.0042 : 0.0022;
+          const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+          walkTarget = downAngle + delta * sens;
+          if (isReduced()) {
+            pose.th = walkTarget;
+            applyPose(pose);
+          }
+          return;
+        }
+      }
+
+      if (!viewOpen && !drawerOpen && !isSmall()) {
+        hoveredMesh = raycastPrints(e.clientX, e.clientY);
+        galleryEl.classList.toggle('over-print', Boolean(hoveredMesh));
+        updateAutoPill();
+      }
+    });
+
+    galleryEl.addEventListener('pointerup', (e) => {
+      if (!pointerDown) return;
+      pointerDown = false;
+      const wasDragging = dragging;
+      dragging = false;
+      galleryEl.classList.remove('dragging');
+      if (galleryEl.hasPointerCapture(e.pointerId)) {
+        galleryEl.releasePointerCapture(e.pointerId);
+      }
+
+      if (wasDragging || viewOpen || drawerOpen) return;
+
+      const hit = raycastPrints(e.clientX, e.clientY);
+      if (hit) {
+        if (mode === 'focus' && focusedMesh === hit) {
+          openMemoryPage(hit.userData.memIdx, getMeshScreenRect(hit));
+        } else {
+          focusMesh(hit);
+        }
+      } else if (mode === 'focus') {
+        stepBack();
+      }
+    });
+
+    galleryEl.addEventListener('pointerleave', () => {
+      hoveredMesh = null;
+      galleryEl.classList.remove('over-print');
+      if (!isSmall()) hidePill();
+    });
+
+    galleryEl.addEventListener('wheel', (e) => {
+      if (viewOpen || drawerOpen) return;
+      e.preventDefault();
+      introCam = null;
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 33;
+      const deltaRad = -dy * 0.0016;
+      if (mode === 'focus') {
+        stepBack(deltaRad);
+      } else {
+        walkTarget += deltaRad;
+        if (isReduced()) {
+          pose.th = walkTarget;
+          applyPose(pose);
+        }
+      }
+    }, { passive: false });
+
+    function stepSlot(dir) {
+      if (viewOpen || drawerOpen) return;
+      introCam = null;
+      if (mode === 'focus') {
+        stepBack();
+        return;
+      }
+      const D = getWalkOffset();
+      walkTarget = (Math.round((walkTarget - D) / STEP) - dir) * STEP + D;
+      if (isReduced()) {
+        pose.th = walkTarget;
+        applyPose(pose);
+      }
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => stepSlot(-1));
+    document.getElementById('nextBtn').addEventListener('click', () => stepSlot(1));
+
+    // ── Memory Page, List & Keepsakes State ──────────────────────────────────
+    let currentMemIdx = 0;
+    let detailsTimer = null;
+    const savedFavorites = [];
+
+    function syncViewsUI() {
+      const pageOpen = pageEl.classList.contains('open');
+      const listOpen = listEl.classList.contains('open');
+      viewOpen = pageOpen || listOpen;
+      navEl.classList.toggle('solid', viewOpen);
+      guiEl.classList.toggle('hidden', viewOpen);
+      toggleGalleryBtn.classList.toggle('on', !listOpen && !pageOpen);
+      toggleListBtn.classList.toggle('on', listOpen);
+      if (viewOpen) hidePill();
+    }
+
+    function syncFavButton() {
+      const isSaved = savedFavorites.includes(currentMemIdx);
+      saveFavBtn.classList.toggle('saved', isSaved);
+      saveFavText.textContent = isSaved ? 'Saved 💛' : 'Save 💛';
+    }
+
+    function openMemoryPage(idx, fromRect) {
+      lastMemIdx = idx;
+      currentMemIdx = idx;
+      const m = MEMORIES[idx];
+
+      pKickerEl.textContent = `MEMORY NO. ${m.labelNum} · ADITI KA KHAS MUSEUM ✨`;
+      pTitleEl.textContent = m.title;
+      pEpithetEl.textContent = m.epithet;
+      pQuoteEl.textContent = `“${m.quote}”`;
+      pCountEl.textContent = `${m.labelNum} / ${String(PHOTO_COUNT).padStart(2, '0')}`;
+      phTitleEl.textContent = `Memory ${m.labelNum}`;
+      pageImgEl.querySelector('.img-placeholder span').textContent = `Add photo: photos/${m.num}.jpg`;
+      syncFavButton();
+
+      const activeTrait = document.querySelector('#traitChips .chip.on')?.dataset.trait || 'Aapki Aankhein 👀';
+      lblTraitEl.textContent = activeTrait;
+      traitNoteEl.textContent = TRAIT_NOTES[activeTrait] || '';
+
+      collectionRowEl.innerHTML = '';
+      for (let k = 0; k < 4; k++) {
+        const ci = (idx + k + 1) % MEMORIES.length;
+        collectionRowEl.appendChild(buildCard(ci));
+      }
+
+      clearTimeout(detailsTimer);
+      pageEl.classList.remove('details-in');
+
+      listEl.classList.remove('open');
+      listEl.setAttribute('aria-hidden', 'true');
+
+      pageEl.classList.add('open');
+      pageEl.setAttribute('aria-hidden', 'false');
+      syncViewsUI();
+
+      if (pageEl.scrollTop > 0) {
+        pageEl.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' });
+      }
+
+      pageImgEl.classList.add('flying');
+      requestAnimationFrame(() => {
+        applyPhotoToElement(pageImgEl, idx);
+        refreshAllDomPhotos();
+
+        const targetRect = pageImgEl.getBoundingClientRect();
+        if (fromRect && !isReduced() && targetRect.width > 0 && targetRect.height > 0) {
+          const flyer = document.createElement('div');
+          flyer.className = 'flyer';
+          flyer.style.left = `${targetRect.left}px`;
+          flyer.style.top = `${targetRect.top}px`;
+          flyer.style.width = `${targetRect.width}px`;
+          flyer.style.height = `${targetRect.height}px`;
+          applyPhotoToElement(flyer, idx);
+          document.body.appendChild(flyer);
+
+          const dx = fromRect.left - targetRect.left;
+          const dy = fromRect.top - targetRect.top;
+          const sx = fromRect.width / targetRect.width;
+          const sy = fromRect.height / targetRect.height;
+
+          const anim = flyer.animate(
+            [
+              { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+              { transform: 'translate(0, 0) scale(1, 1)' }
+            ],
+            { duration: 300, easing: 'cubic-bezier(.25, .75, .25, 1)', fill: 'forwards' }
+          );
+          anim.onfinish = () => {
+            pageImgEl.classList.remove('flying');
+            flyer.remove();
+          };
+        } else {
+          pageImgEl.classList.remove('flying');
+        }
+      });
+
+      const detailsDelay = isReduced() ? 0 : 1000;
+      detailsTimer = setTimeout(() => {
+        pageEl.classList.add('details-in');
+      }, detailsDelay);
+    }
+
+    function buildCard(idx) {
+      const m = MEMORIES[idx];
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-img">
+          <span class="card-num-fallback">${m.labelNum}</span>
+        </div>
+        <div class="card-title">${m.title}</div>
+        <div class="card-epithet">${m.epithet}</div>
+        <div class="card-meta">MEMORY ${m.labelNum} ✨</div>
+      `;
+      const imgEl = card.querySelector('.card-img');
+      applyPhotoToElement(imgEl, idx);
+      card.addEventListener('click', () => {
+        openMemoryPage(idx, imgEl.getBoundingClientRect());
+      });
+      return card;
+    }
+
+    for (let i = 0; i < MEMORIES.length; i++) {
+      listGridEl.appendChild(buildCard(i));
+    }
+
+    function openList() {
+      clearTimeout(detailsTimer);
+      pageEl.classList.remove('open', 'details-in');
+      pageEl.setAttribute('aria-hidden', 'true');
+      listEl.classList.add('open');
+      listEl.setAttribute('aria-hidden', 'false');
+      listEl.scrollTop = 0;
+      syncViewsUI();
+      requestAnimationFrame(refreshAllDomPhotos);
+    }
+
+    function backToGallery() {
+      if (!viewOpen) return;
+      clearTimeout(detailsTimer);
+      pageEl.classList.remove('open', 'details-in');
+      pageEl.setAttribute('aria-hidden', 'true');
+      listEl.classList.remove('open');
+      listEl.setAttribute('aria-hidden', 'true');
+      syncViewsUI();
+
+      let bestMesh = outerPrintMeshes[lastMemIdx % outerPrintMeshes.length];
+      let bestDist = Infinity;
+      for (const m of outerPrintMeshes) {
+        if (m.userData.memIdx !== lastMemIdx) continue;
+        const th = shortestAngle(m.userData.angle, pose.th);
+        const dist = Math.abs(th - pose.th);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestMesh = m;
+        }
+      }
+      if (bestMesh) focusMesh(bestMesh);
+    }
+
+    document.getElementById('logoBtn').addEventListener('click', backToGallery);
+    document.getElementById('navHall').addEventListener('click', backToGallery);
+    toggleGalleryBtn.addEventListener('click', backToGallery);
+
+    document.getElementById('navMemories').addEventListener('click', openList);
+    toggleListBtn.addEventListener('click', openList);
+    enterBtn.addEventListener('click', openList);
+
+    document.getElementById('traitChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#traitChips .chip').forEach((c) => c.classList.remove('on'));
+      btn.classList.add('on');
+      const trait = btn.dataset.trait;
+      lblTraitEl.textContent = trait;
+      traitNoteEl.textContent = TRAIT_NOTES[trait] || '';
+    });
+
+    document.getElementById('nextMemoryBtn').addEventListener('click', () => {
+      const nextIdx = (currentMemIdx + 1) % MEMORIES.length;
+      openMemoryPage(nextIdx, pageImgEl.getBoundingClientRect());
+    });
+
+    document.querySelectorAll('.acc-head').forEach((head) => {
+      head.addEventListener('click', () => {
+        const item = head.parentElement;
+        const body = item.querySelector('.acc-body');
+        const opening = !item.classList.contains('open');
+        item.classList.toggle('open', opening);
+        body.style.height = opening ? `${body.scrollHeight}px` : '0px';
+      });
+    });
+
+    // ── Birthday Note & Keepsakes Drawer ────────────────────────────────────
+    function openDrawer() {
+      drawerOpen = true;
+      drawerEl.classList.add('open');
+      drawerEl.setAttribute('aria-hidden', 'false');
+      hidePill();
+    }
+
+    function closeDrawer() {
+      drawerOpen = false;
+      drawerEl.classList.remove('open');
+      drawerEl.setAttribute('aria-hidden', 'true');
+      updateAutoPill();
+    }
+
+    function renderFavorites() {
+      favBadgeEl.textContent = String(savedFavorites.length);
+      favBadgeEl.classList.toggle('show', savedFavorites.length > 0);
+
+      if (savedFavorites.length === 0) {
+        favListEl.innerHTML = '<div class="fav-empty">Kisi bhi memory ke neeche dil (Save 💛) pe click karo, wo yahan keepsake ban kar save ho jaayegi!</div>';
+        return;
+      }
+
+      favListEl.innerHTML = '';
+      for (const idx of savedFavorites) {
+        const m = MEMORIES[idx];
+        const row = document.createElement('div');
+        row.className = 'fav-item';
+        row.innerHTML = `
+          <div class="fav-thumb" data-mem-idx="${idx}"></div>
+          <div class="fav-info">
+            <div class="fav-title">${m.title}</div>
+            <div class="fav-sub">Memory ${m.labelNum} · ${m.tag}</div>
+          </div>
+          <button type="button" class="fav-del" aria-label="Remove keepsake">×</button>
+        `;
+        applyPhotoToElement(row.querySelector('.fav-thumb'), idx);
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.fav-del')) {
+            const pos = savedFavorites.indexOf(idx);
+            if (pos !== -1) savedFavorites.splice(pos, 1);
+            renderFavorites();
+            syncFavButton();
+            return;
+          }
+          closeDrawer();
+          openMemoryPage(idx, row.querySelector('.fav-thumb').getBoundingClientRect());
+        });
+        favListEl.appendChild(row);
+      }
+    }
+
+    renderFavorites();
+
+    saveFavBtn.addEventListener('click', () => {
+      const pos = savedFavorites.indexOf(currentMemIdx);
+      if (pos === -1) {
+        savedFavorites.push(currentMemIdx);
+      } else {
+        savedFavorites.splice(pos, 1);
+      }
+      syncFavButton();
+      renderFavorites();
+    });
+
+    document.getElementById('navNote').addEventListener('click', openDrawer);
+    document.getElementById('notePillBtn').addEventListener('click', openDrawer);
+    document.getElementById('favDrawerBtn').addEventListener('click', openDrawer);
+    document.getElementById('openLetterFromPage').addEventListener('click', openDrawer);
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackBtn').addEventListener('click', () => {
+      closeDrawer();
+      backToGallery();
+    });
+
+    // ── Keyboard Shortcuts ──────────────────────────────────────────────────
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (drawerOpen) {
+          closeDrawer();
+        } else if (viewOpen) {
+          backToGallery();
+        } else if (mode === 'focus') {
+          stepBack();
+        }
+        return;
+      }
+
+      if (viewOpen || drawerOpen) return;
+
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepSlot(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepSlot(-1);
+      }
+    });
+
+    // ── Resize Handling ─────────────────────────────────────────────────────
+    function handleResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.fov = w >= h ? 56 : 70;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+
+      if (!glide && !introCam) {
+        if (mode === 'walk') {
+          const wp = getWalkPose(pose.th);
+          pose.r = wp.r;
+          pose.yaw = wp.yaw;
+          pose.y = wp.y;
+          pose.pitch = wp.pitch;
+        } else if (focusedMesh) {
+          const fp = getFocusPose(focusedMesh.userData.wall, pose.th);
+          pose.r = fp.r;
+          pose.y = fp.y;
+        }
+        applyPose(pose);
+      }
+      positionEnterLink();
+      updateAutoPill();
+    }
+
+    window.addEventListener('resize', handleResize);
+
+    // ── Opening Sequence ────────────────────────────────────────────────────
+    let introStarted = false;
+
+    function startIntro() {
+      if (introStarted) return;
+      introStarted = true;
+
+      drawLabels();
+      positionEnterLink();
+
+      const masked = [
+        hintLine1,
+        hintLine2,
+        ...captionEl.querySelectorAll('.mask-inner'),
+        ...navEl.children
+      ];
+      masked.forEach((el, idx) => {
+        el.style.setProperty('--d', `${250 + idx * 60}ms`);
+      });
+
+      document.body.classList.add('intro-ready');
+      veilEl.classList.add('clear');
+
+      const D = getWalkOffset();
+      const targetWalk = getWalkPose(D);
+      walkTarget = D;
+
+      if (isReduced()) {
+        pose = { ...targetWalk };
+        applyPose(pose);
+      } else {
+        introCam = {
+          from: {
+            th: D + 0.16,
+            r: targetWalk.r - 0.35,
+            yaw: targetWalk.yaw,
+            y: targetWalk.y,
+            pitch: targetWalk.pitch
+          },
+          to: targetWalk,
+          elapsed: 0,
+          dur: 1.4
+        };
+      }
+    }
+
+    const initialLoadPromises = Array.from({ length: Math.min(9, PHOTO_COUNT) }, (_, i) => loadSinglePhoto(i));
+    for (let i = 9; i < PHOTO_COUNT; i++) {
+      loadSinglePhoto(i);
+    }
+
+    Promise.all([document.fonts.ready, Promise.all(initialLoadPromises)]).then(() => {
+      drawLabels();
+      positionEnterLink();
+      startIntro();
+    });
+
+    setTimeout(startIntro, 2500);
+
+    // ── Render Loop ─────────────────────────────────────────────────────────
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (introCam) {
+        introCam.elapsed += dt;
+        const t = Math.min(1, introCam.elapsed / introCam.dur);
+        const e = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+        pose.th = introCam.from.th + (introCam.to.th - introCam.from.th) * e;
+        pose.r = introCam.from.r + (introCam.to.r - introCam.from.r) * e;
+        pose.yaw = introCam.to.yaw;
+        pose.y = introCam.to.y;
+        pose.pitch = introCam.to.pitch;
+        applyPose(pose);
+        if (t >= 1) introCam = null;
+      } else if (glide) {
+        glide.elapsed += dt;
+        const t = Math.min(1, glide.elapsed / glide.dur);
+        const eTh = 1 - Math.pow(1 - t, 4);
+        const eYaw = 1 - Math.pow(1 - t, 2);
+        const eCub = 1 - Math.pow(1 - t, 3);
+
+        pose.th = glide.from.th + (glide.to.th - glide.from.th) * eTh;
+        pose.yaw = glide.from.yaw + (glide.to.yaw - glide.from.yaw) * eYaw;
+        pose.r = glide.from.r + (glide.to.r - glide.from.r) * eCub;
+        pose.y = glide.from.y + (glide.to.y - glide.from.y) * eCub;
+        pose.pitch = glide.from.pitch + (glide.to.pitch - glide.from.pitch) * eCub;
+        applyPose(pose);
+
+        if (t >= 1) {
+          glide = null;
+          if (mode === 'walk') walkTarget = pose.th;
+        }
+        updateAutoPill();
+      } else if (mode === 'walk') {
+        const alpha = isReduced() ? 1 : 1 - Math.exp(-dt / 0.36);
+        pose.th += (walkTarget - pose.th) * alpha;
+        applyPose(pose);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

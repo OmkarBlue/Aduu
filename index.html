@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Enter the Dream</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#04050a;
+    --star-gold:#f0d89b;
+    --gold-bright:#fce8a3;
+    --moon-blue:#a8b8db;
+    --paper:#f5ede0;
+    --whisper:#d4ddf5;
+    --blush:#f0a8c4;
+    --line:rgba(240,216,155,0.18);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    width:100%; height:100%;
+    background:var(--night);
+    overflow:hidden;
+    font-family:'Jost', sans-serif;
+    color:var(--paper);
+    -webkit-user-select:none; user-select:none;
+    cursor:default;
+  }
+
+  #stage{
+    position:fixed; inset:0;
+    width:100vw; height:100vh;
+    background:var(--night);
+    cursor:pointer;
+  }
+
+  /* ===== ANIMATED BACKGROUND STARS ===== */
+  .stars-bg{
+    position:fixed; inset:0; z-index:0; opacity:0.4;
+  }
+  .star{
+    position:absolute; width:2px; height:2px; border-radius:50%;
+    background:var(--gold-bright);
+    animation:twinkle var(--dur) ease-in-out infinite;
+  }
+
+  /* ===== LETTERBOX + FILM GRAIN ===== */
+  .letterbox{
+    position:fixed; left:0; right:0; height:6.4vh;
+    background:linear-gradient(180deg, rgba(4,5,10,0.9) 0%, transparent 100%);
+    z-index:50; pointer-events:none;
+    border-bottom:1px solid var(--line);
+  }
+  .letterbox.top{ top:0; }
+  .letterbox.bottom{
+    top:auto; bottom:0;
+    background:linear-gradient(0deg, rgba(4,5,10,0.95) 0%, transparent 100%);
+    border-bottom:none; border-top:1px solid var(--line);
+  }
+
+  #grain{
+    position:fixed; inset:0; z-index:60; pointer-events:none;
+    opacity:0.08; mix-blend-mode:overlay;
+  }
+
+  #vignette{
+    position:fixed; inset:0; z-index:40; pointer-events:none;
+    background:radial-gradient(ellipse 1.2x at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.7) 100%);
+  }
+
+  /* ===== SCENE LAYERS ===== */
+  .layer{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; visibility:hidden;
+    transition:opacity 1.2s cubic-bezier(0.25,0.46,0.45,0.94);
+    z-index:1;
+  }
+  .layer.active{ opacity:1; visibility:visible; z-index:5; }
+
+  video{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    filter:brightness(0.98);
+  }
+
+  .scrim{
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 45%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0.5) 100%);
+    pointer-events:none;
+  }
+
+  /* ===== LANDING PROMPT ===== */
+  .prompt{
+    position:relative; z-index:2;
+    text-align:center;
+    display:flex; flex-direction:column; align-items:center;
+    opacity:0;
+    animation:fadeInTitle 2.4s cubic-bezier(0.16,1,0.3,1) forwards 1.2s;
+  }
+  .prompt .eyebrow{
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    font-size:clamp(9px, 1.3vw, 11px);
+    font-weight:500;
+    color:rgba(240,216,155,0.65);
+    margin-bottom:12px;
+    animation:float 4s ease-in-out infinite 1.8s;
+  }
+  .prompt .title{
+    display:block;
+    font-family:'Cormorant Garamond', serif;
+    font-style:normal; font-weight:700;
+    text-transform:uppercase;
+    font-size:clamp(38px, 6.8vw, 64px);
+    letter-spacing:0.12em;
+    color:var(--gold-bright);
+    text-shadow:0 0 28px rgba(252,232,163,0.4), 0 8px 32px rgba(240,168,196,0.15);
+    line-height:1.1;
+    animation:glow 3.6s ease-in-out infinite 1.8s;
+  }
+
+  @keyframes fadeInTitle{ to{ opacity:1; } }
+  @keyframes glow{
+    0%,100%{ text-shadow:0 0 28px rgba(252,232,163,0.3), 0 8px 32px rgba(240,168,196,0.1); }
+    50%{ text-shadow:0 0 48px rgba(252,232,163,0.6), 0 8px 48px rgba(240,168,196,0.25); }
+  }
+  @keyframes float{
+    0%,100%{ transform:translateY(0px); opacity:0.6; }
+    50%{ transform:translateY(-8px); opacity:1; }
+  }
+
+  /* ===== BLACK SCREEN DIALOGUE (kept minimal, no boxes/borders) ===== */
+  .talk{
+    background:#050609;
+    flex-direction:column;
+    gap:0;
+  }
+
+  .talk-inner{
+    width:min(680px, 88vw);
+    display:flex; flex-direction:column;
+    gap:clamp(20px, 3.4vh, 30px);
+    padding:calc(6.4vh + 20px) clamp(16px, 4vw, 28px) calc(6.4vh + 20px);
+    position:relative; z-index:1;
+    max-height:calc(100vh - 12.8vh);
+    overflow-y:auto;
+    scrollbar-width:none;
+  }
+  .talk-inner::-webkit-scrollbar{ display:none; }
+
+  .line{
+    opacity:0; transform:translateY(10px);
+    transition:opacity 1.3s cubic-bezier(0.16,1,0.3,1), transform 1.3s cubic-bezier(0.16,1,0.3,1);
+    padding:0;
+  }
+  .line.show{ opacity:1; transform:translateY(0); }
+
+  .line .who{
+    display:block;
+    font-family:'Jost', sans-serif;
+    font-size:clamp(9px, 1.1vw, 10px);
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    font-weight:600;
+    margin-bottom:clamp(4px, 0.8vh, 7px);
+    line-height:1.2;
+  }
+  .line.you .who{
+    color:var(--gold-bright);
+  }
+  .line.her .who{
+    color:var(--whisper);
+  }
+  .line.cue .who{ color:rgba(255,255,255,0.2); }
+
+  .line .txt{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:500;
+    font-size:clamp(16px, 2.6vw, 23px);
+    line-height:1.45;
+    letter-spacing:0.01em;
+    color:var(--paper);
+    word-break:break-word;
+    overflow-wrap:break-word;
+    display:block;
+  }
+  .line.cue .txt{
+    font-style:italic;
+    font-size:clamp(14px, 1.9vw, 16px);
+    color:rgba(255,255,255,0.45);
+    letter-spacing:0.02em;
+  }
+
+  .blush{
+    display:inline-block; margin-left:clamp(6px, 1.2vw, 10px);
+    font-size:0.5em; font-style:italic; letter-spacing:0.06em;
+    color:var(--blush);
+    opacity:0.85;
+  }
+
+  /* continue hint now lives inside the flow, like a final line, not floating over anything */
+  .continue-hint{
+    opacity:0; transform:translateY(10px);
+    transition:opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+    text-align:center;
+    font-size:clamp(9px, 1vw, 10px);
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:rgba(240,216,155,0.4);
+    margin-top:clamp(8px, 1.6vh, 14px);
+    pointer-events:none;
+  }
+  .continue-hint.show{
+    opacity:1; transform:translateY(0);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:0.35; }
+    50%{ opacity:0.8; }
+  }
+
+  .fade-cover{
+    position:fixed; inset:0; background:#000; z-index:80;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .fade-cover.show{ opacity:1; pointer-events:all; }
+
+  /* ===== MUTE BUTTON ===== */
+  #muteBtn{
+    position:fixed; top:calc(6.4vh + 18px); right:clamp(16px, 4vw, 28px); z-index:70;
+    width:clamp(36px, 5.5vw, 44px); height:clamp(36px, 5.5vw, 44px);
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    background:linear-gradient(135deg, rgba(252,232,163,0.12) 0%, rgba(240,168,196,0.08) 100%);
+    color:var(--gold-bright);
+    font-size:clamp(14px, 2.4vw, 18px);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+    box-shadow:0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  #muteBtn:hover{
+    border-color:var(--gold-bright);
+    background:linear-gradient(135deg, rgba(252,232,163,0.25) 0%, rgba(240,168,196,0.15) 100%);
+    box-shadow:0 12px 32px rgba(252,232,163,0.2), inset 0 1px 0 rgba(255,255,255,0.15);
+    transform:scale(1.08);
+  }
+  #muteBtn:active{ transform:scale(0.96); }
+
+  @media (prefers-reduced-motion: reduce){
+    * { animation:none !important; transition:opacity 0.3s ease !important; }
+  }
+
+  @media (max-height: 600px) {
+    .talk-inner { gap:clamp(14px, 2vh, 20px); padding:clamp(16px, 2.5vh, 26px) clamp(12px, 3vw, 22px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="starsBg"></div>
+
+<div id="stage">
+
+  <!-- LANDING : NIGHT SKY -->
+  <div class="layer active" id="scene-landing" data-next="advance">
+    <video id="vid-sky" src="videos/night-sky.mp4" autoplay muted loop playsinline></video>
+    <div class="scrim"></div>
+    <div class="prompt">
+      <span class="eyebrow">✦ Click Anywhere ✦</span>
+      <span class="title">Enter<br/>The Dream</span>
+    </div>
+  </div>
+
+  <!-- converasston 1 -->
+  <div class="layer talk" id="scene-black1" data-next="advance">
+  <div class="talk-inner">
+    <div class="line cue" data-d="300"><span class="who">&nbsp;</span><span class="txt">tring tring</span></div>
+    <div class="line you" data-d="2700"><span class="who">Om</span><span class="txt">Bara vajle. Uthhh naaa.</span></div>
+    <div class="line her" data-d="5100"><span class="who">Aditi</span><span class="txt">Mmm&hellip; evdh ratri kon call kart aahe&hellip;</span></div>
+    <div class="line you" data-d="7500"><span class="who">Om</span><span class="txt">Tula mahit aahe kya aahe aaj ??</span></div>
+    <div class="line her" data-d="9900"><span class="who">Aditi</span><span class="txt">&hellip;maza birthday? Huh.</span></div>
+    <div class="line you" data-d="12300"><span class="who">Om</span><span class="txt">Aali ekdachi. Mazi princess, shevti uthlis.</span></div>
+    <div class="line her" data-d="14700"><span class="who">Aditi</span><span class="txt">Bas na.<span class="blush">Blush</span></span></div>
+    <div class="line her" data-d="17100"><span class="who">Aditi</span><span class="txt">Mg evdhya ratri mala ka uthavlas?</span></div>
+    <div class="line you" data-d="19500"><span class="who">Om</span><span class="txt">Mala na nehmi suprise dyayla avadtat.</span></div>
+    <div class="line her" data-d="21900"><span class="who">Aditi</span><span class="txt">Arey,&hellip; mala ajun thoda vel zhopu de.</span></div>
+    <div class="line you" data-d="24300"><span class="who">Om</span><span class="txt">Nope. Dole ughad. Aata.</span></div>
+    <div class="continue-hint">Tap to contiune</div>
+  </div>
+</div>
+
+  <!-- WAKEUP VIDEO -->
+  <div class="layer" id="scene-wakeup" data-next="auto">
+    <video id="vid-wakeup" src="videos/wakeup.mp4" playsinline></video>
+    <div class="scrim"></div>
+  </div>
+
+  <!-- BLACK 2 : KNOCK KNOCK -->
+<div class="layer talk" id="scene-black2" data-next="advance">
+  <div class="talk-inner">
+    <div class="line her" data-d="300"><span class="who">Aditi</span><span class="txt">&hellip;thamb, kharach konitari ithe aahe ka?</span></div>
+    <div class="line cue" data-d="2700"><span class="who">&nbsp;</span><span class="txt">knock knock</span></div>
+    <div class="line her" data-d="5100"><span class="who">Aditi</span><span class="txt">Kon aahe?</span></div>
+    <div class="line you" data-d="7500"><span class="who">Om</span><span class="txt">Mi aahe.</span></div>
+    <div class="line her" data-d="9900"><span class="who">Aditi</span><span class="txt">Mi kon? Mala khup saare "mi" mahit aahet.</span></div>
+    <div class="line you" data-d="12300"><span class="who">Om</span><span class="txt">Jo aata evdhya ratri tula phone kela hota.</span></div>
+    <div class="line her" data-d="14700"><span class="who">Aditi</span><span class="txt">&hellip;oh. To mi.<span class="blush">Blush</span></span></div>
+    <div class="line you" data-d="17100"><span class="who">Om</span><span class="txt">Ho. Toch mi.</span></div>
+    <div class="continue-hint">Tap to contiune</div>
+  </div>
+</div>
+
+<!-- BLACK 3 : COME OUT -->
+<div class="layer talk" id="scene-black3" data-next="advance">
+  <div class="talk-inner">
+    <div class="line you" data-d="300"><span class="who">Om</span><span class="txt">Arey, open the door</span></div>
+    <div class="line her" data-d="2700"><span class="who">Aditi</span><span class="txt">Nahi.  mi baher nahi yenar.</span></div>
+    <div class="line you" data-d="5100"><span class="who">Om</span><span class="txt">Tu ekdam chan dist aahe, Shapt.</span></div>
+    <div class="line her" data-d="7500"><span class="who">Aditi</span><span class="txt">Bolayla soppa aahe.<span class="blush">Blush</span></span></div>
+    <div class="line you" data-d="9900"><span class="who">Om</span><span class="txt">Ekda tri majhyavar viswas thev. Chal na&hellip; aapan kuthe tri jau.</span></div>
+    <div class="line her" data-d="12300"><span class="who">Aditi</span><span class="txt">Thik aahe. Pn jr he kahi vait nighala, tr mi ayushyabhar tula blame karen.</span></div>
+    <div class="continue-hint" style="font-size:clamp(11px, 1.2vw, 13px); color:var(--gold-bright);">✦ To open the door click the button ✦</div>
+  </div>
+</div>
+  <!-- DOOR VIDEO -->
+  <div class="layer" id="scene-door" data-next="auto">
+    <video id="vid-door" src="videos/door.mp4" playsinline></video>
+    <div class="scrim"></div>
+  </div>
+
+  <!-- END CARD -->
+  <div class="layer talk" id="scene-end">
+    <div class="talk-inner" style="text-align:center; align-items:center;">
+      <div class="line show" style="opacity:1; transform:none;">
+        <span class="txt" style="font-style:italic; font-size:clamp(17px, 2.4vw, 20px);">✦ Scene Two begins beyond the light ✦</span>
+      </div>
+      <button id="continueBtn" onclick="document.getElementById('fadeCover').classList.add('show'); setTimeout(()=>{ window.location.href='flowers.html'; }, 900);" style="
+        margin-top:32px; padding:14px 48px; border:1.5px solid rgba(240,216,155,0.35);
+        border-radius:999px; background:linear-gradient(135deg,rgba(252,232,163,0.12),rgba(240,168,196,0.08));
+        color:var(--gold-bright); font-family:'Cormorant Garamond',serif; font-size:clamp(15px,2vw,18px);
+        font-weight:600; letter-spacing:0.15em; cursor:pointer;
+        transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+        box-shadow:0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+        animation:fadeInTitle 2s cubic-bezier(0.16,1,0.3,1) forwards 0.6s; opacity:0;
+      " onmouseover="this.style.borderColor='var(--gold-bright)';this.style.transform='translateY(-2px) scale(1.05)';this.style.boxShadow='0 12px 32px rgba(252,232,163,0.25), inset 0 1px 0 rgba(255,255,255,0.15)';" onmouseout="this.style.borderColor='rgba(240,216,155,0.35)';this.style.transform='none';this.style.boxShadow='0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)';">Continue ✦</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="letterbox top"></div>
+<div class="letterbox bottom"></div>
+<div id="vignette"></div>
+
+<svg id="grain" width="100%" height="100%">
+  <filter id="noiseFilter">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#noiseFilter)"/>
+</svg>
+
+<button id="muteBtn" aria-label="Toggle sound">🔊</button>
+<div class="fade-cover" id="fadeCover"></div>
+
+<script>
+(function(){
+  const order=['scene-landing','scene-black1','scene-wakeup','scene-black2','scene-black3','scene-door','scene-end'];
+  let idx=0, muted=false;
+  const fadeCover=document.getElementById('fadeCover');
+  const muteBtn=document.getElementById('muteBtn');
+
+  // ===== SCATTER ANIMATED STARS =====
+  function scatterStars(){
+    const bg=document.getElementById('starsBg');
+    for(let i=0;i<45;i++){
+      const s=document.createElement('div');
+      s.className='star';
+      const dur=2.2+Math.random()*2.8;
+      const delay=Math.random()*4;
+      s.style.setProperty('--dur',dur+'s');
+      s.style.left=Math.random()*100+'%';
+      s.style.top=Math.random()*100+'%';
+      s.style.animationDelay=delay+'s';
+      s.style.opacity=(0.3+Math.random()*0.5).toFixed(2);
+      bg.appendChild(s);
+    }
+  }
+  scatterStars();
+
+  // add twinkle keyframes
+  const style=document.createElement('style');
+  style.textContent=`
+    @keyframes twinkle{
+      0%,100%{opacity:0.2;}
+      50%{opacity:0.8;}
+    }
+  `;
+  document.head.appendChild(style);
+
+  function el(id){ return document.getElementById(id); }
+
+  function revealLines(sceneEl){
+    // reset scene state: hide all lines and hint, then reveal only the first line
+    const lines=sceneEl.querySelectorAll('.line');
+    const hint=sceneEl.querySelector('.continue-hint');
+    lines.forEach(l=>l.classList.remove('show'));
+    if(hint) hint.classList.remove('show');
+    sceneEl.dataset.lineIdx='-1';
+    sceneEl.dataset.linesShown='false';
+    showNextLine(sceneEl);
+  }
+
+  function showNextLine(sceneEl){
+    const lines=sceneEl.querySelectorAll('.line');
+    const hint=sceneEl.querySelector('.continue-hint');
+    let idx=parseInt(sceneEl.dataset.lineIdx||'-1',10);
+    idx++;
+    if(idx<lines.length){
+      lines[idx].classList.add('show');
+      sceneEl.dataset.lineIdx=String(idx);
+      if(idx===lines.length-1){
+        setTimeout(()=>{
+          if(hint) hint.classList.add('show');
+          sceneEl.dataset.linesShown='true';
+        },500);
+      }
+    }
+  }
+
+  function goTo(nextIndex){
+    const cur=el(order[idx]);
+    const next=el(order[nextIndex]);
+    if(!next) return;
+
+    fadeCover.classList.add('show');
+    setTimeout(()=>{
+      cur.classList.remove('active');
+      idx=nextIndex;
+      next.classList.add('active');
+
+      if(next.id==='scene-wakeup'){
+        const v=el('vid-wakeup');
+        v.muted=muted;
+        v.currentTime=0;
+        v.play().catch(()=>{ v.muted=true; v.play(); });
+      }
+      if(next.id==='scene-door'){
+        const v=el('vid-door');
+        v.muted=muted;
+        v.currentTime=0;
+        v.play().catch(()=>{ v.muted=true; v.play(); });
+      }
+      if(next.classList.contains('talk')){
+        revealLines(next);
+      }
+
+      setTimeout(()=>fadeCover.classList.remove('show'),60);
+    },480);
+  }
+
+  function advanceFromCurrent(){
+    const cur=el(order[idx]);
+    if(cur.classList.contains('talk')){
+      if(cur.dataset.linesShown!=='true'){
+        showNextLine(cur);
+        return;
+      }
+    }
+    if(idx<order.length-1) goTo(idx+1);
+  }
+
+  document.getElementById('stage').addEventListener('click',()=>{
+    const cur=el(order[idx]);
+    if(cur.dataset.next==='auto') return;
+    advanceFromCurrent();
+  });
+
+  el('vid-wakeup').addEventListener('ended',()=>goTo(order.indexOf('scene-black2')));
+  el('vid-door').addEventListener('ended',()=>goTo(order.indexOf('scene-end')));
+
+  muteBtn.addEventListener('click',(e)=>{
+    e.stopPropagation();
+    muted=!muted;
+    muteBtn.innerHTML=muted?'🔇':'🔊';
+    ['vid-sky','vid-wakeup','vid-door'].forEach(id=>el(id).muted=muted);
+  });
+	
+})();
+</script>
+
+</body>
+</html>

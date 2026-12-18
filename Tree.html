@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Aditi 🎂✨</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Oswald:wght@500;600&display=swap" />
+
+  <link type="text/css" rel="stylesheet" href="file/default.css" />
+  <script type="text/javascript" src="file/jquery.min.js"></script>
+  <script type="text/javascript" src="file/jscex.min.js"></script>
+  <script type="text/javascript" src="file/jscex-parser.js"></script>
+  <script type="text/javascript" src="file/jscex-jit.js"></script>
+  <script type="text/javascript" src="file/jscex-builderbase.min.js"></script>
+  <script type="text/javascript" src="file/jscex-async.min.js"></script>
+  <script type="text/javascript" src="file/jscex-async-powerpack.min.js"></script>
+  <script type="text/javascript" src="file/function.js" charset="utf-8"></script>
+  <script type="text/javascript" src="file/love.js" charset="utf-8"></script>
+
+  <style>
+    :root {
+      --ink: #F2ECE2;
+      --gold: #F3B562;
+      --rose: #E85D75;
+      --bg: #1A1620;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg) !important;
+      color: var(--ink);
+      font-family: "Newsreader", Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 0;
+      opacity: 0.48;
+      filter: saturate(1.1) contrast(1.05);
+      pointer-events: none;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(28, 22, 34, 0.15) 0%, rgba(18, 14, 22, 0.78) 100%),
+        linear-gradient(to bottom, rgba(18, 14, 22, 0.55), transparent 25%, transparent 75%, rgba(18, 14, 22, 0.85));
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .spark {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffdca8 0%, rgba(243, 181, 98, 0) 70%);
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-108vh) scale(1.2); opacity: 0; }
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 18px;
+      left: 24px;
+      right: 24px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .top-badge {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(243, 181, 98, 0.35);
+      background: rgba(24, 20, 30, 0.65);
+      backdrop-filter: blur(8px);
+      padding: 7px 14px;
+      border-radius: 99px;
+      pointer-events: auto;
+    }
+
+    .audio-btn {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      border: 1px solid rgba(242, 236, 226, 0.28);
+      background: rgba(24, 20, 30, 0.65);
+      backdrop-filter: blur(8px);
+      padding: 7px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .audio-btn:hover {
+      background: rgba(243, 181, 98, 0.18);
+      border-color: var(--gold);
+    }
+
+    #main {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent !important;
+    }
+
+    #wrap {
+      position: relative;
+      width: 1100px;
+      height: 680px;
+      margin: 0 !important;
+      background-color: transparent !important;
+      background-repeat: no-repeat !important;
+      background-position: center center !important;
+      transform-origin: center center;
+    }
+
+    #canvas {
+      display: block;
+      width: 1100px;
+      height: 680px;
+    }
+
+    #text {
+      position: absolute;
+      left: 48px;
+      top: 58px;
+      width: 470px;
+      z-index: 10;
+    }
+
+    #code {
+      display: none;
+      padding: 24px 26px;
+      border-radius: 14px;
+      background: rgba(24, 19, 30, 0.56);
+      border: 1px solid rgba(243, 181, 98, 0.22);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+      color: var(--ink) !important;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 19px;
+      line-height: 1.72;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .say {
+      color: var(--ink) !important;
+    }
+
+    .say-highlight {
+      color: var(--gold) !important;
+      font-style: italic;
+    }
+
+    #clock-box {
+      position: absolute;
+      left: 48px;
+      bottom: 34px;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #clock-box.show {
+      opacity: 1;
+    }
+
+    .clock-label {
+      display: block;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    #clock {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 15px;
+      color: var(--ink);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      letter-spacing: 0.04em;
+    }
+
+    #seedHint {
+      position: fixed;
+      left: 50%;
+      top: 59%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(24, 19, 30, 0.72);
+      border: 1px solid rgba(243, 181, 98, 0.4);
+      padding: 8px 18px;
+      border-radius: 99px;
+      pointer-events: none;
+      animation: pulseHint 1.8s ease-in-out infinite;
+      transition: opacity 0.4s ease;
+    }
+
+    #seedHint.hide {
+      opacity: 0;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.85; }
+      50% { transform: translateX(-50%) translateY(-5px); opacity: 1; }
+    }
+
+    #continueBtn {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      padding: 14px 44px;
+      border: 1.5px solid rgba(243, 181, 98, 0.55);
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(190, 26, 37, 0.28), rgba(243, 181, 98, 0.18));
+      backdrop-filter: blur(10px);
+      color: #F8D58E;
+      font-family: "Oswald", sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #continueBtn.show {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #continueBtn:hover {
+      transform: translateX(-50%) translateY(-2px) scale(1.04);
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(243, 181, 98, 0.35), rgba(190, 26, 37, 0.35));
+      box-shadow: 0 14px 36px rgba(243, 181, 98, 0.26);
+    }
+
+    #fadeOverlay {
+      position: fixed;
+      inset: 0;
+      background: #2C2933;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+    }
+
+    #error {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <video class="bg-video" autoplay loop muted playsinline>
+    <source src="videos/tree.mp4" type="video/mp4" />
+  </video>
+  <div class="bg-vignette"></div>
+  <div class="sparkles" id="sparkles"></div>
+
+  <div class="top-bar">
+    <div class="top-badge">FOR ADITI · 19 DEC 2007 ✨</div>
+    <button type="button" class="audio-btn" id="audioToggle">🔇 Sound Off</button>
+  </div>
+
+  <audio loop id="myAudio" preload="auto">
+    <source src="aud.mp3" type="audio/mp3" />
+  </audio>
+
+  <div id="seedHint">Tap the Heart to Begin ❤️</div>
+
+  <div id="main">
+    <div id="error">Please enable Canvas in a modern browser.</div>
+    <div id="wrap">
+      <div id="text">
+        <div id="code">
+          <span class="say say-highlight">Pyaari Aditi (Hamari Gondass Bal) 🌸💞</span><br>
+          <span class="say">Happy Birthday in advance 🎂✨</span><br>
+          <span class="say">Kiti god distiye aap… aur aapki aankhein hayeee 👀💛</span><br>
+          <span class="say">Itni caring, energetic aur ekdam dashing personality 🔥</span><br>
+          <span class="say">Aapke pyaare swabhav se har jagah khushiyaan bhar jaati hain 🌷</span><br>
+          <span class="say">Bhagwan kare aap hamesha aise hi muskurati raho 🥹🧿</span><br>
+          <span class="say">Kal mast Biryani aur garma-garam Gulab Jamun party pakki 🍛🍮</span><br>
+          <span class="say say-highlight">19 Dec 2007 ki sabse chamakti roshni — Always shine! ❤️👑</span><br>
+        </div>
+      </div>
+
+      <div id="clock-box">
+        <span class="clock-label" id="clockLabel">Celebrating Aditi Since 19 Dec 2007 ✨</span>
+        <span id="clock"></span>
+      </div>
+
+      <canvas id="canvas" width="1100" height="680"></canvas>
+    </div>
+  </div>
+
+  <button id="continueBtn" type="button">Enter Memory Hall ✦</button>
+  <div id="fadeOverlay"></div>
+
+  <script>
+    // Next page destination (Aditi's 3D Memory Hall)
+    var NEXT_PAGE = 'index.html';
+
+    // Responsive scaling for #wrap (1100 x 680) on smaller screens
+    function fitWrap() {
+      var wrap = document.getElementById('wrap');
+      var sx = (window.innerWidth - 20) / 1100;
+      var sy = (window.innerHeight - 80) / 680;
+      var scale = Math.min(1, sx, sy);
+      wrap.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
+    }
+    fitWrap();
+    window.addEventListener('resize', fitWrap);
+
+    // Floating background sparkles
+    (function makeSparkles() {
+      var container = document.getElementById('sparkles');
+      for (var i = 0; i < 24; i++) {
+        var s = document.createElement('span');
+        s.className = 'spark';
+        var size = 4 + Math.random() * 8;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.animationDuration = (7 + Math.random() * 9) + 's';
+        s.style.animationDelay = (-Math.random() * 12) + 's';
+        container.appendChild(s);
+      }
+    })();
+
+    // Safe audio controls
+    var audioEl = document.getElementById('myAudio');
+    var audioBtn = document.getElementById('audioToggle');
+    var musicStarted = false;
+
+    function updateAudioBtn() {
+      if (!audioEl.paused && !audioEl.muted) {
+        audioBtn.textContent = '🔊 Music On';
+      } else {
+        audioBtn.textContent = '🔇 Music Off';
+      }
+    }
+
+    function playAudio() {
+      if (!audioEl) return;
+      audioEl.muted = false;
+      var p = audioEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          musicStarted = true;
+          updateAudioBtn();
+        }).catch(function () {
+          updateAudioBtn();
+        });
+      }
+    }
+
+    audioBtn.addEventListener('click', function () {
+      if (audioEl.paused) {
+        playAudio();
+      } else {
+        audioEl.muted = !audioEl.muted;
+        updateAudioBtn();
+      }
+    });
+
+    // Live Birthday / Life Clock since 19 Dec 2007
+    function updateClock() {
+      var birth = new Date(2007, 11, 19, 0, 0, 0); // Month 11 = December
+      var now = new Date();
+      var diff = Math.max(0, Math.floor((now - birth) / 1000));
+
+      var days = Math.floor(diff / 86400);
+      diff %= 86400;
+      var hours = Math.floor(diff / 3600);
+      diff %= 3600;
+      var minutes = Math.floor(diff / 60);
+      var seconds = diff % 60;
+
+      var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+      document.getElementById('clock').textContent =
+        days + ' days · ' + pad(hours) + ' hrs · ' + pad(minutes) + ' min · ' + pad(seconds) + ' sec';
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Tree Animation
+    (function () {
+      var canvas = $('#canvas');
+
+      if (!canvas[0].getContext) {
+        $("#error").show();
+        return false;
+      }
+
+      var width = 1100;
+      var height = 680;
+      canvas.attr("width", width);
+      canvas.attr("height", height);
+
+      var opts = {
+        seed: {
+          x: width / 2 - 20,
+          color: "rgb(218, 44, 67)",
+          scale: 2
+        },
+        branch: [
+          [535, 680, 570, 250, 500, 200, 30, 100, [
+            [540, 500, 455, 417, 340, 400, 13, 100, [
+              [450, 435, 434, 430, 394, 395, 2, 40]
+            ]],
+            [550, 445, 600, 356, 680, 345, 12, 100, [
+              [578, 400, 648, 409, 661, 426, 3, 80]
+            ]],
+            [539, 281, 537, 248, 534, 217, 3, 40],
+            [546, 397, 413, 247, 328, 244, 9, 80, [
+              [427, 286, 383, 253, 371, 205, 2, 40],
+              [498, 345, 435, 315, 395, 330, 4, 60]
+            ]],
+            [546, 357, 608, 252, 678, 221, 6, 100, [
+              [590, 293, 646, 277, 648, 271, 2, 80]
+            ]]
+          ]]
+        ],
+        bloom: {
+          num: 720,
+          width: 1080,
+          height: 650
+        },
+        footer: {
+          width: 1200,
+          height: 5,
+          speed: 10
+        }
+      };
+
+      var tree = new Tree(canvas[0], width, height, opts);
+      var seed = tree.seed;
+      var foot = tree.footer;
+      var hold = 1;
+
+      function getCanvasCoords(e) {
+        var rect = canvas[0].getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (width / rect.width),
+          y: (e.clientY - rect.top) * (height / rect.height)
+        };
+      }
+
+      canvas.on("click", function (e) {
+        playAudio();
+        var pos = getCanvasCoords(e);
+        if (seed.hover(pos.x, pos.y)) {
+          hold = 0;
+          $("#seedHint").addClass("hide");
+          canvas.off("click mousemove");
+          canvas.removeClass('hand');
+        }
+      }).on("mousemove", function (e) {
+        var pos = getCanvasCoords(e);
+        canvas.toggleClass('hand', seed.hover(pos.x, pos.y));
+      });
+
+      var seedAnimate = eval(Jscex.compile("async", function () {
+        seed.draw();
+        while (hold) {
+          $await(Jscex.Async.sleep(10));
+        }
+        while (seed.canScale()) {
+          seed.scale(0.95);
+          $await(Jscex.Async.sleep(10));
+        }
+        while (seed.canMove()) {
+          seed.move(0, 2);
+          foot.draw();
+          $await(Jscex.Async.sleep(10));
+        }
+      }));
+
+      var growAnimate = eval(Jscex.compile("async", function () {
+        do {
+          tree.grow();
+          $await(Jscex.Async.sleep(10));
+        } while (tree.canGrow());
+      }));
+
+      var flowAnimate = eval(Jscex.compile("async", function () {
+        do {
+          tree.flower(2);
+          $await(Jscex.Async.sleep(10));
+        } while (tree.canFlower());
+      }));
+
+      var moveAnimate = eval(Jscex.compile("async", function () {
+        tree.snapshot("p1", 240, 0, 610, 680);
+        while (tree.move("p1", 500, 0)) {
+          foot.draw();
+          $await(Jscex.Async.sleep(10));
+        }
+        foot.draw();
+        tree.snapshot("p2", 500, 0, 610, 680);
+
+        canvas.parent().css("background-image", "url(" + tree.toDataURL('image/png') + ")");
+        canvas.css("background", "rgba(255, 246, 232, 0.14)");
+        $await(Jscex.Async.sleep(250));
+        canvas.css("background", "none");
+      }));
+
+      var textAnimate = eval(Jscex.compile("async", function () {
+        $("#clock-box").addClass("show");
+        $("#code").show().typewriter();
+        $await(Jscex.Async.sleep(3500));
+        $("#continueBtn").addClass("show");
+      }));
+
+      var runAsync = eval(Jscex.compile("async", function () {
+        $await(seedAnimate());
+        $await(growAnimate());
+        $await(flowAnimate());
+        $await(moveAnimate());
+        textAnimate().start();
+      }));
+
+      runAsync().start();
+    })();
+
+    // Smooth transition into Aditi's Memory Hall
+    document.getElementById('continueBtn').addEventListener('click', function () {
+      var fo = document.getElementById('fadeOverlay');
+      fo.style.pointerEvents = 'all';
+      fo.style.opacity = '1';
+      setTimeout(function () {
+        window.location.href =meow;
+      }, 950);
+    });
+  </script>
+</body>
+</html>
